@@ -17,7 +17,7 @@ demo/                  self-contained demo notebook
 ```
 
 Data and model files are **not** committed (see `.gitignore`); they are downloaded once on Wulver into
-`/course/2026/fall/ds/677/ikoutis/<UCID>/lora_project/`.
+`/course/2026/fall/ds/677/ikoutis/<UCID>/lora_project/` (GLUE Parquet files under `data/glue/`, model under `models/roberta-base/`).
 
 ## Setup on Wulver
 
