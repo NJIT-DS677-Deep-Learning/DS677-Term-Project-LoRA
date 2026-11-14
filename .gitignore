@@ -1,0 +1,34 @@
+# ---- Data, models and large artifacts (never commit; downloaded/generated on Wulver) ----
+/data/
+/datasets/
+/models/
+hf_cache/
+.hf_cache/
+*.parquet
+*.arrow
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+checkpoints/
+outputs/
+wandb/
+runs/
+
+# ---- SLURM logs (copy selected logs into experiments/wulver/logs/ on purpose) ----
+*.out
+*.err
+!experiments/wulver/logs/*.out
+
+# ---- Python / notebooks ----
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# ---- OS / editor ----
+.DS_Store
+.vscode/
+.idea/
