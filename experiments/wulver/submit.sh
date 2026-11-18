@@ -15,7 +15,7 @@ case $MODE in
   timing) TASKS=sst2; SEEDS=42; RATES=0.0 ;;
   *) echo "unknown mode $MODE"; exit 1 ;;
 esac
-declare -A WALL=([sst2]=06:00:00 [qnli]=12:00:00 [rte]=01:30:00)   # adjust after the timing run
+declare -A WALL=([sst2]=01:00:00 [qnli]=03:00:00 [rte]=00:30:00)   # timing run (A100): SST-2 full 7.1 min, LoRA 3.4 min
 [ -n "$DRY" ] || mkdir -p /course/2026/fall/ds/677/ikoutis/$USER/lora_project/logs
 n=0
 for task in $TASKS; do for m in $METHODS; do for p in $RATES; do for s in $SEEDS; do
