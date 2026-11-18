@@ -10,6 +10,7 @@
 #SBATCH --time=00:30:00
 #SBATCH --output=/course/2026/fall/ds/677/ikoutis/%u/lora_project/logs/%x_%j.out
 set -e
+cd "${SLURM_SUBMIT_DIR:?submit from the repo root}" && pwd
 source experiments/wulver/env.sh
 for m in lora full; do
   python -u -m src.train --task rte  --method $m --epochs 1 --max_train_samples 512 --max_eval_samples 128 --tag smoke

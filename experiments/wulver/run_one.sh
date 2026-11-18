@@ -8,5 +8,6 @@
 #SBATCH --mem=16G
 #SBATCH --output=/course/2026/fall/ds/677/ikoutis/%u/lora_project/logs/%x_%j.out
 set -e
+cd "${SLURM_SUBMIT_DIR:?submit from the repo root}" && pwd
 source experiments/wulver/env.sh
 python -u -m src.train "$@"
