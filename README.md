@@ -9,7 +9,13 @@ We further investigate its security implications by evaluating its robustness ag
 README.md              claim (top), links, how to run
 report/                report drafts and final PDF source
 src/                   shared code (data loading, training, evaluation)
+  config.py              shared paths and hyperparameters (one place for everyone)
   data/download_data.py  one-time download of SST-2, QNLI, RTE + RoBERTa-base
+  data/load_glue.py      load a split as (text_a, text_b, label)
+  data/poison.py         training-set poisoning (label flipping; backdoor triggers go here too)
+  baselines/tfidf_lr.py  TF-IDF + logistic regression baseline
+  train.py               full fine-tuning or LoRA, one run -> one JSON in experiments/results/raw/
+  collect_results.py     all JSON -> experiments/results/all_runs.csv + summary.csv
 experiments/
   wulver/              SLURM job scripts and selected logs
   results/             result tables (CSV) and plots
@@ -25,3 +31,42 @@ Data and model files are **not** committed (see `.gitignore`); they are download
 # on the Wulver login node (NJIT VPN required off campus), from the repo root
 bash experiments/wulver/download_data.sh
 ```
+
+## How to run (Wulver)
+
+Submit from the repo root on the login node. Every job writes one JSON file to `experiments/results/raw/`;
+logs go to `/course/2026/fall/ds/677/ikoutis/<UCID>/lora_project/logs/` (outside the repo).
+
+```bash
+git pull                                                              # get the latest code
+sbatch --account=2026-fall-ds-677-ikoutis-$USER experiments/wulver/smoke.sh   # 5-minute end-to-end check
+sbatch --account=2026-fall-ds-677-ikoutis-$USER experiments/wulver/tfidf.sh   # TF-IDF baseline (CPU)
+bash experiments/wulver/submit.sh timing     # 1 SST-2 run per method, to measure run time
+bash experiments/wulver/submit.sh clean      # 3 tasks x {full, lora} x 3 seeds            = 18 jobs
+bash experiments/wulver/submit.sh poison     # same x label-flip rate {0.1, 0.2, 0.3}      = 54 jobs
+squeue -u $USER                              # watch jobs
+python -m src.collect_results                # build the result tables
+```
+
+`DRY=1` prints the `sbatch` commands without submitting. `TASKS`, `METHODS`, `SEEDS`, `RATES` override the loops.
+Runs that already have a result file are skipped. One run by hand:
+
+```bash
+python -m src.train --task rte --method lora --lora_r 4 --seed 42 --tag rank_sweep
+```
+
+## Shared settings
+
+All runs use the values in `src/config.py` so results are comparable:
+
+| | SST-2 | QNLI | RTE |
+|---|---|---|---|
+| max sequence length | 128 | 256 | 256 |
+| epochs | 3 | 3 | 10 |
+| LoRA learning rate | 5e-4 | 4e-4 | 5e-4 |
+| full fine-tuning learning rate | 2e-5 | 2e-5 | 2e-5 |
+
+Common: RoBERTa-base, batch size 32, AdamW (weight decay 0.01), linear schedule with 6% warmup, gradient clipping 1.0,
+bf16 autocast, one A100 10 GB slice. LoRA: r = 8, alpha = 8, dropout 0.1, on `query` and `value`; the classifier head
+is trained in both methods. Seeds 42, 43, 44. Poisoning flips the labels of a random fraction of the **training** set
+only; validation sets stay clean. We report validation accuracy after the last epoch (`val_acc`); `best_val_acc` is also saved.
