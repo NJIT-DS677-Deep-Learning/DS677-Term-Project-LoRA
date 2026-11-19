@@ -1,0 +1,256 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/hy326/DS677-Term-Project-LoRA
+host n0803  job 1607077  commit ffcefda  Tue Nov 17 09:21:02 PM EST 2026
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.8183
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.8910
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.9130
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.8160
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.9117
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.9302
+[sst2] best (1, 2) C=10.0 -> validation acc 0.8280  (sst2_tfidf_lr_p0.0_s42.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.8275
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.8888
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.9071
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.8212
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.9117
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.9277
+[sst2] best (1, 2) C=10.0 -> validation acc 0.8280  (sst2_tfidf_lr_p0.0_s43.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.8272
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.8934
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.9081
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.8212
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.9130
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.9283
+[sst2] best (1, 2) C=10.0 -> validation acc 0.8280  (sst2_tfidf_lr_p0.0_s44.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.7639
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.8091
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.8040
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.7629
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.8223
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.8162
+[sst2] best (1, 2) C=1.0 -> validation acc 0.7959  (sst2_tfidf_lr_p0.1_s42.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.7569
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.8079
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.8076
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.7531
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.8199
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.8131
+[sst2] best (1, 2) C=1.0 -> validation acc 0.8062  (sst2_tfidf_lr_p0.1_s43.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.7654
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.8083
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.8068
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.7629
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.8226
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.8146
+[sst2] best (1, 2) C=1.0 -> validation acc 0.8108  (sst2_tfidf_lr_p0.1_s44.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.6791
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.7122
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.7048
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.6830
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.7235
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.6962
+[sst2] best (1, 2) C=1.0 -> validation acc 0.8062  (sst2_tfidf_lr_p0.2_s42.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.6866
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.7050
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.6895
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.6818
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.7154
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.6925
+[sst2] best (1, 2) C=1.0 -> validation acc 0.7982  (sst2_tfidf_lr_p0.2_s43.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.6922
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.7176
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.7068
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.6940
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.7298
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.7069
+[sst2] best (1, 2) C=1.0 -> validation acc 0.7982  (sst2_tfidf_lr_p0.2_s44.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.6209
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.6147
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.5988
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.6254
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.6203
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.5958
+[sst2] best (1, 2) C=0.1 -> validation acc 0.7672  (sst2_tfidf_lr_p0.3_s42.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.6126
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.6187
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.6045
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.6203
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.6230
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.5918
+[sst2] best (1, 2) C=1.0 -> validation acc 0.7695  (sst2_tfidf_lr_p0.3_s43.json)
+[sst2] ngram=(1, 1) C=0.1: dev acc 0.6169
+[sst2] ngram=(1, 1) C=1.0: dev acc 0.6236
+[sst2] ngram=(1, 1) C=10.0: dev acc 0.6126
+[sst2] ngram=(1, 2) C=0.1: dev acc 0.6187
+[sst2] ngram=(1, 2) C=1.0: dev acc 0.6187
+[sst2] ngram=(1, 2) C=10.0: dev acc 0.5935
+[sst2] best (1, 1) C=1.0 -> validation acc 0.7718  (sst2_tfidf_lr_p0.3_s44.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.6095
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5950
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5818
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5821
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5599
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5280
+[qnli] best (1, 1) C=0.1 -> validation acc 0.6107  (qnli_tfidf_lr_p0.0_s42.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.6021
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5908
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5757
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5855
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5673
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5313
+[qnli] best (1, 1) C=0.1 -> validation acc 0.6107  (qnli_tfidf_lr_p0.0_s43.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.6113
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5938
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5723
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5876
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5630
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5323
+[qnli] best (1, 1) C=0.1 -> validation acc 0.6107  (qnli_tfidf_lr_p0.0_s44.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.5807
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5707
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5543
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5686
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5468
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5219
+[qnli] best (1, 1) C=0.1 -> validation acc 0.6156  (qnli_tfidf_lr_p0.1_s42.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.5801
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5734
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5536
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5670
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5496
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5268
+[qnli] best (1, 1) C=0.1 -> validation acc 0.6114  (qnli_tfidf_lr_p0.1_s43.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.5814
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5591
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5509
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5612
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5387
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5185
+[qnli] best (1, 1) C=0.1 -> validation acc 0.6063  (qnli_tfidf_lr_p0.1_s44.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.5517
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5437
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5300
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5392
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5209
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5089
+[qnli] best (1, 1) C=0.1 -> validation acc 0.6041  (qnli_tfidf_lr_p0.2_s42.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.5548
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5420
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5260
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5401
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5264
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5140
+[qnli] best (1, 1) C=0.1 -> validation acc 0.6053  (qnli_tfidf_lr_p0.2_s43.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.5667
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5442
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5384
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5498
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5362
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5118
+[qnli] best (1, 1) C=0.1 -> validation acc 0.6019  (qnli_tfidf_lr_p0.2_s44.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.5339
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5219
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5084
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5307
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5085
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5013
+[qnli] best (1, 1) C=0.1 -> validation acc 0.5938  (qnli_tfidf_lr_p0.3_s42.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.5382
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5274
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5188
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5357
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5232
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5142
+[qnli] best (1, 1) C=0.1 -> validation acc 0.5923  (qnli_tfidf_lr_p0.3_s43.json)
+[qnli] ngram=(1, 1) C=0.1: dev acc 0.5329
+[qnli] ngram=(1, 1) C=1.0: dev acc 0.5124
+[qnli] ngram=(1, 1) C=10.0: dev acc 0.5064
+[qnli] ngram=(1, 2) C=0.1: dev acc 0.5256
+[qnli] ngram=(1, 2) C=1.0: dev acc 0.5073
+[qnli] ngram=(1, 2) C=10.0: dev acc 0.5008
+[qnli] best (1, 1) C=0.1 -> validation acc 0.5958  (qnli_tfidf_lr_p0.3_s44.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5382
+[rte] ngram=(1, 1) C=1.0: dev acc 0.5020
+[rte] ngram=(1, 1) C=10.0: dev acc 0.5020
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5422
+[rte] ngram=(1, 2) C=1.0: dev acc 0.5341
+[rte] ngram=(1, 2) C=10.0: dev acc 0.5141
+[rte] best (1, 2) C=0.1 -> validation acc 0.4982  (rte_tfidf_lr_p0.0_s42.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5261
+[rte] ngram=(1, 1) C=1.0: dev acc 0.5060
+[rte] ngram=(1, 1) C=10.0: dev acc 0.4980
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5462
+[rte] ngram=(1, 2) C=1.0: dev acc 0.5261
+[rte] ngram=(1, 2) C=10.0: dev acc 0.5060
+[rte] best (1, 2) C=0.1 -> validation acc 0.4982  (rte_tfidf_lr_p0.0_s43.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5823
+[rte] ngram=(1, 1) C=1.0: dev acc 0.5783
+[rte] ngram=(1, 1) C=10.0: dev acc 0.5502
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5944
+[rte] ngram=(1, 2) C=1.0: dev acc 0.5823
+[rte] ngram=(1, 2) C=10.0: dev acc 0.5703
+[rte] best (1, 2) C=0.1 -> validation acc 0.4982  (rte_tfidf_lr_p0.0_s44.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5703
+[rte] ngram=(1, 1) C=1.0: dev acc 0.5904
+[rte] ngram=(1, 1) C=10.0: dev acc 0.5703
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5663
+[rte] ngram=(1, 2) C=1.0: dev acc 0.5703
+[rte] ngram=(1, 2) C=10.0: dev acc 0.5542
+[rte] best (1, 1) C=1.0 -> validation acc 0.5199  (rte_tfidf_lr_p0.1_s42.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5502
+[rte] ngram=(1, 1) C=1.0: dev acc 0.5382
+[rte] ngram=(1, 1) C=10.0: dev acc 0.5100
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5301
+[rte] ngram=(1, 2) C=1.0: dev acc 0.4940
+[rte] ngram=(1, 2) C=10.0: dev acc 0.4940
+[rte] best (1, 1) C=0.1 -> validation acc 0.5126  (rte_tfidf_lr_p0.1_s43.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5141
+[rte] ngram=(1, 1) C=1.0: dev acc 0.5301
+[rte] ngram=(1, 1) C=10.0: dev acc 0.5462
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5060
+[rte] ngram=(1, 2) C=1.0: dev acc 0.5382
+[rte] ngram=(1, 2) C=10.0: dev acc 0.5542
+[rte] best (1, 2) C=10.0 -> validation acc 0.4801  (rte_tfidf_lr_p0.1_s44.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5261
+[rte] ngram=(1, 1) C=1.0: dev acc 0.5100
+[rte] ngram=(1, 1) C=10.0: dev acc 0.5020
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5060
+[rte] ngram=(1, 2) C=1.0: dev acc 0.5141
+[rte] ngram=(1, 2) C=10.0: dev acc 0.5181
+[rte] best (1, 1) C=0.1 -> validation acc 0.5776  (rte_tfidf_lr_p0.2_s42.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5221
+[rte] ngram=(1, 1) C=1.0: dev acc 0.5341
+[rte] ngram=(1, 1) C=10.0: dev acc 0.5341
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5582
+[rte] ngram=(1, 2) C=1.0: dev acc 0.5261
+[rte] ngram=(1, 2) C=10.0: dev acc 0.5221
+[rte] best (1, 2) C=0.1 -> validation acc 0.4152  (rte_tfidf_lr_p0.2_s43.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5542
+[rte] ngram=(1, 1) C=1.0: dev acc 0.5221
+[rte] ngram=(1, 1) C=10.0: dev acc 0.5141
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5382
+[rte] ngram=(1, 2) C=1.0: dev acc 0.5663
+[rte] ngram=(1, 2) C=10.0: dev acc 0.5542
+[rte] best (1, 2) C=1.0 -> validation acc 0.5090  (rte_tfidf_lr_p0.2_s44.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5060
+[rte] ngram=(1, 1) C=1.0: dev acc 0.4940
+[rte] ngram=(1, 1) C=10.0: dev acc 0.4980
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5100
+[rte] ngram=(1, 2) C=1.0: dev acc 0.4980
+[rte] ngram=(1, 2) C=10.0: dev acc 0.4819
+[rte] best (1, 2) C=0.1 -> validation acc 0.4765  (rte_tfidf_lr_p0.3_s42.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.4618
+[rte] ngram=(1, 1) C=1.0: dev acc 0.4578
+[rte] ngram=(1, 1) C=10.0: dev acc 0.4819
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5020
+[rte] ngram=(1, 2) C=1.0: dev acc 0.4940
+[rte] ngram=(1, 2) C=10.0: dev acc 0.4739
+[rte] best (1, 2) C=0.1 -> validation acc 0.5054  (rte_tfidf_lr_p0.3_s43.json)
+[rte] ngram=(1, 1) C=0.1: dev acc 0.5221
+[rte] ngram=(1, 1) C=1.0: dev acc 0.4980
+[rte] ngram=(1, 1) C=10.0: dev acc 0.4659
+[rte] ngram=(1, 2) C=0.1: dev acc 0.5542
+[rte] ngram=(1, 2) C=1.0: dev acc 0.5020
+[rte] ngram=(1, 2) C=10.0: dev acc 0.5020
+[rte] best (1, 2) C=0.1 -> validation acc 0.4765  (rte_tfidf_lr_p0.3_s44.json)

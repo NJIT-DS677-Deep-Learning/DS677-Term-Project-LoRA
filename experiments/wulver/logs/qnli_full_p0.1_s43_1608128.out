@@ -1,0 +1,59 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/hy326/DS677-Term-Project-LoRA
+host n0808  job 1608128  commit be94028  Tue Nov 17 11:09:09 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 10247.54it/s]
+[qnli|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=3  poison=0.1
+  step 200/9822  loss 0.6979
+  step 400/9822  loss 0.5754
+  step 600/9822  loss 0.5396
+  step 800/9822  loss 0.5163
+  step 1000/9822  loss 0.5238
+  step 1200/9822  loss 0.5048
+  step 1400/9822  loss 0.4981
+  step 1600/9822  loss 0.4914
+  step 1800/9822  loss 0.4819
+  step 2000/9822  loss 0.4812
+  step 2200/9822  loss 0.4771
+  step 2400/9822  loss 0.4789
+  step 2600/9822  loss 0.4696
+  step 2800/9822  loss 0.4769
+  step 3000/9822  loss 0.4600
+  step 3200/9822  loss 0.4657
+[qnli|full] epoch 1/3  val acc 0.9079
+  step 3400/9822  loss 0.2767
+  step 3600/9822  loss 0.4281
+  step 3800/9822  loss 0.4212
+  step 4000/9822  loss 0.4268
+  step 4200/9822  loss 0.4140
+  step 4400/9822  loss 0.4247
+  step 4600/9822  loss 0.4072
+  step 4800/9822  loss 0.4245
+  step 5000/9822  loss 0.4265
+  step 5200/9822  loss 0.4071
+  step 5400/9822  loss 0.4209
+  step 5600/9822  loss 0.4133
+  step 5800/9822  loss 0.4148
+  step 6000/9822  loss 0.4196
+  step 6200/9822  loss 0.4209
+  step 6400/9822  loss 0.4232
+[qnli|full] epoch 2/3  val acc 0.9178
+  step 6600/9822  loss 0.0927
+  step 6800/9822  loss 0.3792
+  step 7000/9822  loss 0.3628
+  step 7200/9822  loss 0.3766
+  step 7400/9822  loss 0.3739
+  step 7600/9822  loss 0.3606
+  step 7800/9822  loss 0.3681
+  step 8000/9822  loss 0.3687
+  step 8200/9822  loss 0.3824
+  step 8400/9822  loss 0.3789
+  step 8600/9822  loss 0.3728
+  step 8800/9822  loss 0.3667
+  step 9000/9822  loss 0.3740
+  step 9200/9822  loss 0.3659
+  step 9400/9822  loss 0.3613
+  step 9600/9822  loss 0.3499
+  step 9800/9822  loss 0.3977
+[qnli|full] epoch 3/3  val acc 0.9191
+saved qnli_full_p0.1_s43.json: final acc 0.9191, best 0.9191, peak mem 4.77 GB, time 17.8 min

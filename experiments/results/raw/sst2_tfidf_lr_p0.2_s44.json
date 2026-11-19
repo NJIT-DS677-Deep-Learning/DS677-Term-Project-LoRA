@@ -1,0 +1,70 @@
+{
+  "task": "sst2",
+  "method": "tfidf_lr",
+  "rank": null,
+  "poison_rate": 0.2,
+  "seed": 44,
+  "n_flipped": 13470,
+  "val_acc": 0.7981651376146789,
+  "best_val_acc": 0.7981651376146789,
+  "best_params": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "C": 1.0
+  },
+  "grid": [
+    {
+      "ngram_range": [
+        1,
+        1
+      ],
+      "C": 0.1,
+      "dev_acc": 0.6922048997772828
+    },
+    {
+      "ngram_range": [
+        1,
+        1
+      ],
+      "C": 1.0,
+      "dev_acc": 0.7175946547884187
+    },
+    {
+      "ngram_range": [
+        1,
+        1
+      ],
+      "C": 10.0,
+      "dev_acc": 0.7067557535263549
+    },
+    {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "C": 0.1,
+      "dev_acc": 0.6939866369710468
+    },
+    {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "C": 1.0,
+      "dev_acc": 0.7297698589458055
+    },
+    {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "C": 10.0,
+      "dev_acc": 0.7069042316258352
+    }
+  ],
+  "n_train": 67349,
+  "n_val": 872,
+  "train_time_s": 10.5
+}

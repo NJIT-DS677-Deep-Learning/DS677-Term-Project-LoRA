@@ -1,0 +1,24 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/hy326/DS677-Term-Project-LoRA
+host n0802  job 1607076  commit ffcefda  Tue Nov 17 09:21:03 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   6%|▌         | 12/201 [00:00<00:03, 54.17it/s]Loading weights:   9%|▉         | 18/201 [00:00<00:03, 54.95it/s]Loading weights:  12%|█▏        | 24/201 [00:00<00:03, 49.92it/s]Loading weights:  18%|█▊        | 36/201 [00:00<00:02, 70.77it/s]Loading weights:  22%|██▏       | 44/201 [00:00<00:02, 53.58it/s]Loading weights:  25%|██▌       | 51/201 [00:00<00:03, 46.96it/s]Loading weights:  31%|███▏      | 63/201 [00:01<00:02, 59.94it/s]Loading weights:  41%|████      | 82/201 [00:01<00:01, 85.27it/s]Loading weights:  46%|████▌     | 92/201 [00:01<00:01, 70.46it/s]Loading weights:  54%|█████▍    | 109/201 [00:01<00:01, 75.35it/s]Loading weights:  70%|███████   | 141/201 [00:01<00:00, 122.02it/s]Loading weights:  78%|███████▊  | 156/201 [00:01<00:00, 116.73it/s]Loading weights: 100%|██████████| 201/201 [00:01<00:00, 105.80it/s]
+[rte|lora] trainable 887,042 / 125,534,212 (0.707%)  lr=0.0005  epochs=1  poison=0.0
+[rte|lora] epoch 1/1  val acc 0.5391
+saved rte_lora_r8_p0.0_s42_smoke.json: final acc 0.5391, best 0.5391, peak mem 3.12 GB, time 0.1 min
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 11116.97it/s]
+[sst2|lora] trainable 887,042 / 125,534,212 (0.707%)  lr=0.0005  epochs=1  poison=0.2
+[sst2|lora] epoch 1/1  val acc 0.4908
+saved sst2_lora_r8_p0.2_s42_smoke.json: final acc 0.4908, best 0.4908, peak mem 1.21 GB, time 0.0 min
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 10668.48it/s]
+[rte|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=1  poison=0.0
+[rte|full] epoch 1/1  val acc 0.5391
+saved rte_full_p0.0_s42_smoke.json: final acc 0.5391, best 0.5391, peak mem 4.74 GB, time 0.1 min
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 10447.69it/s]
+[sst2|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=1  poison=0.2
+[sst2|full] epoch 1/1  val acc 0.5092
+saved sst2_full_p0.2_s42_smoke.json: final acc 0.5092, best 0.5092, peak mem 2.38 GB, time 0.0 min
+-rw-r--r-- 1 hy326 hy326 652 Nov 17 21:24 experiments/results/raw/rte_full_p0.0_s42_smoke.json
+-rw-r--r-- 1 hy326 hy326 662 Nov 17 21:23 experiments/results/raw/rte_lora_r8_p0.0_s42_smoke.json
+-rw-r--r-- 1 hy326 hy326 683 Nov 17 21:24 experiments/results/raw/sst2_full_p0.2_s42_smoke.json
+-rw-r--r-- 1 hy326 hy326 693 Nov 17 21:24 experiments/results/raw/sst2_lora_r8_p0.2_s42_smoke.json
