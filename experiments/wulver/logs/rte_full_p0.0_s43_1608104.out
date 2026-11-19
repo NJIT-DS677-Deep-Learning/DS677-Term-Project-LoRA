@@ -1,0 +1,20 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/hy326/DS677-Term-Project-LoRA
+host n0807  job 1608104  commit be94028  Tue Nov 17 10:58:40 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   4%|▍         | 9/201 [00:00<00:03, 52.41it/s]Loading weights:  10%|▉         | 20/201 [00:00<00:04, 43.80it/s]Loading weights:  12%|█▏        | 25/201 [00:00<00:04, 39.35it/s]Loading weights:  24%|██▍       | 48/201 [00:00<00:01, 78.52it/s]Loading weights:  32%|███▏      | 65/201 [00:00<00:01, 86.02it/s]Loading weights:  37%|███▋      | 75/201 [00:01<00:01, 77.30it/s]Loading weights:  42%|████▏     | 84/201 [00:01<00:01, 76.54it/s]Loading weights:  46%|████▌     | 92/201 [00:01<00:01, 62.67it/s]Loading weights:  49%|████▉     | 99/201 [00:01<00:01, 55.15it/s]Loading weights:  53%|█████▎    | 107/201 [00:01<00:02, 45.81it/s]Loading weights:  56%|█████▌    | 112/201 [00:01<00:01, 46.04it/s]Loading weights:  61%|██████    | 122/201 [00:02<00:01, 56.29it/s]Loading weights:  65%|██████▍   | 130/201 [00:02<00:01, 51.78it/s]Loading weights:  72%|███████▏  | 144/201 [00:02<00:01, 44.88it/s]Loading weights:  89%|████████▉ | 179/201 [00:02<00:00, 70.65it/s]Loading weights:  94%|█████████▍| 189/201 [00:03<00:00, 57.59it/s]Loading weights: 100%|██████████| 201/201 [00:03<00:00, 62.50it/s]
+[rte|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=10  poison=0.0
+[rte|full] epoch 1/10  val acc 0.5451
+[rte|full] epoch 2/10  val acc 0.6498
+  step 200/780  loss 0.1163
+[rte|full] epoch 3/10  val acc 0.7256
+[rte|full] epoch 4/10  val acc 0.7329
+[rte|full] epoch 5/10  val acc 0.7112
+  step 400/780  loss 0.0056
+[rte|full] epoch 6/10  val acc 0.7617
+[rte|full] epoch 7/10  val acc 0.7401
+  step 600/780  loss 0.0135
+[rte|full] epoch 8/10  val acc 0.7365
+[rte|full] epoch 9/10  val acc 0.7509
+[rte|full] epoch 10/10  val acc 0.7653
+saved rte_full_p0.0_s43.json: final acc 0.7653, best 0.7653, peak mem 4.75 GB, time 3.3 min

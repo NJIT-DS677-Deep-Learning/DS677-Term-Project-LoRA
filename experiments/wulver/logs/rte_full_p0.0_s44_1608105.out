@@ -1,0 +1,20 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/hy326/DS677-Term-Project-LoRA
+host n0807  job 1608105  commit be94028  Tue Nov 17 10:58:40 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   7%|▋         | 14/201 [00:00<00:04, 45.59it/s]Loading weights:   9%|▉         | 19/201 [00:00<00:04, 41.78it/s]Loading weights:  11%|█▏        | 23/201 [00:00<00:05, 31.22it/s]Loading weights:  20%|██        | 41/201 [00:00<00:02, 57.26it/s]Loading weights:  30%|███       | 61/201 [00:00<00:01, 76.97it/s]Loading weights:  35%|███▍      | 70/201 [00:01<00:01, 73.33it/s]Loading weights:  42%|████▏     | 85/201 [00:01<00:01, 65.96it/s]Loading weights:  46%|████▌     | 92/201 [00:01<00:01, 58.19it/s]Loading weights:  49%|████▉     | 98/201 [00:01<00:02, 39.19it/s]Loading weights:  51%|█████     | 103/201 [00:02<00:02, 37.27it/s]Loading weights:  54%|█████▎    | 108/201 [00:02<00:02, 37.55it/s]Loading weights:  56%|█████▌    | 113/201 [00:02<00:03, 26.61it/s]Loading weights:  75%|███████▌  | 151/201 [00:02<00:00, 60.85it/s]Loading weights:  79%|███████▊  | 158/201 [00:03<00:00, 48.22it/s]Loading weights: 100%|██████████| 201/201 [00:03<00:00, 62.47it/s]
+[rte|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=10  poison=0.0
+[rte|full] epoch 1/10  val acc 0.4729
+[rte|full] epoch 2/10  val acc 0.7292
+  step 200/780  loss 0.1041
+[rte|full] epoch 3/10  val acc 0.7437
+[rte|full] epoch 4/10  val acc 0.7473
+[rte|full] epoch 5/10  val acc 0.7581
+  step 400/780  loss 0.0048
+[rte|full] epoch 6/10  val acc 0.7509
+[rte|full] epoch 7/10  val acc 0.7726
+  step 600/780  loss 0.0171
+[rte|full] epoch 8/10  val acc 0.7545
+[rte|full] epoch 9/10  val acc 0.7653
+[rte|full] epoch 10/10  val acc 0.7653
+saved rte_full_p0.0_s44.json: final acc 0.7653, best 0.7726, peak mem 4.75 GB, time 2.2 min

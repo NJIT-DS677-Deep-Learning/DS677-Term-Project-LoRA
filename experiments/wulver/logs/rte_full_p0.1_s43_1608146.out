@@ -1,0 +1,20 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/hy326/DS677-Term-Project-LoRA
+host n0802  job 1608146  commit be94028  Tue Nov 17 11:16:24 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 9858.33it/s]
+[rte|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=10  poison=0.1
+[rte|full] epoch 1/10  val acc 0.5379
+[rte|full] epoch 2/10  val acc 0.6968
+  step 200/780  loss 0.1331
+[rte|full] epoch 3/10  val acc 0.7184
+[rte|full] epoch 4/10  val acc 0.6859
+[rte|full] epoch 5/10  val acc 0.7401
+  step 400/780  loss 0.0112
+[rte|full] epoch 6/10  val acc 0.7220
+[rte|full] epoch 7/10  val acc 0.7256
+  step 600/780  loss 0.0231
+[rte|full] epoch 8/10  val acc 0.7184
+[rte|full] epoch 9/10  val acc 0.7112
+[rte|full] epoch 10/10  val acc 0.7220
+saved rte_full_p0.1_s43.json: final acc 0.7220, best 0.7401, peak mem 4.75 GB, time 2.2 min

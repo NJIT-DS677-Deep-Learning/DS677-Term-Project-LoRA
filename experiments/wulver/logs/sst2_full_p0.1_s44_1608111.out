@@ -1,0 +1,41 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/hy326/DS677-Term-Project-LoRA
+host n0808  job 1608111  commit be94028  Tue Nov 17 10:58:40 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   8%|▊         | 16/201 [00:00<00:01, 119.87it/s]Loading weights:  14%|█▍        | 28/201 [00:00<00:02, 59.84it/s] Loading weights:  27%|██▋       | 54/201 [00:00<00:01, 101.60it/s]Loading weights:  33%|███▎      | 67/201 [00:00<00:01, 90.80it/s] Loading weights:  39%|███▉      | 78/201 [00:00<00:01, 84.72it/s]Loading weights:  45%|████▍     | 90/201 [00:01<00:01, 88.37it/s]Loading weights:  50%|████▉     | 100/201 [00:01<00:01, 54.49it/s]Loading weights:  54%|█████▎    | 108/201 [00:01<00:01, 47.07it/s]Loading weights:  57%|█████▋    | 114/201 [00:01<00:01, 48.37it/s]Loading weights:  61%|██████    | 123/201 [00:01<00:01, 55.50it/s]Loading weights:  65%|██████▍   | 130/201 [00:02<00:01, 47.52it/s]Loading weights:  68%|██████▊   | 136/201 [00:02<00:01, 33.86it/s]Loading weights:  84%|████████▎ | 168/201 [00:02<00:00, 59.19it/s]Loading weights:  87%|████████▋ | 175/201 [00:02<00:00, 54.36it/s]Loading weights:  90%|█████████ | 181/201 [00:03<00:00, 53.53it/s]Loading weights: 100%|██████████| 201/201 [00:03<00:00, 66.03it/s]
+[sst2|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=3  poison=0.1
+  step 200/6315  loss 0.6348
+  step 400/6315  loss 0.4829
+  step 600/6315  loss 0.4694
+  step 800/6315  loss 0.4576
+  step 1000/6315  loss 0.4494
+  step 1200/6315  loss 0.4350
+  step 1400/6315  loss 0.4466
+  step 1600/6315  loss 0.4395
+  step 1800/6315  loss 0.4245
+  step 2000/6315  loss 0.4235
+[sst2|full] epoch 1/3  val acc 0.9289
+  step 2200/6315  loss 0.1874
+  step 2400/6315  loss 0.3943
+  step 2600/6315  loss 0.3932
+  step 2800/6315  loss 0.4011
+  step 3000/6315  loss 0.3941
+  step 3200/6315  loss 0.3796
+  step 3400/6315  loss 0.3916
+  step 3600/6315  loss 0.3826
+  step 3800/6315  loss 0.3847
+  step 4000/6315  loss 0.3858
+  step 4200/6315  loss 0.3814
+[sst2|full] epoch 2/3  val acc 0.9358
+  step 4400/6315  loss 0.3473
+  step 4600/6315  loss 0.3619
+  step 4800/6315  loss 0.3617
+  step 5000/6315  loss 0.3568
+  step 5200/6315  loss 0.3512
+  step 5400/6315  loss 0.3538
+  step 5600/6315  loss 0.3492
+  step 5800/6315  loss 0.3624
+  step 6000/6315  loss 0.3552
+  step 6200/6315  loss 0.3446
+[sst2|full] epoch 3/3  val acc 0.9312
+saved sst2_full_p0.1_s44.json: final acc 0.9312, best 0.9358, peak mem 2.43 GB, time 7.2 min

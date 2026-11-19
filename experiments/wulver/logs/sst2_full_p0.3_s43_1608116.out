@@ -1,0 +1,41 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/hy326/DS677-Term-Project-LoRA
+host n0808  job 1608116  commit be94028  Tue Nov 17 11:04:07 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 7950.12it/s]
+[sst2|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=3  poison=0.3
+  step 200/6315  loss 0.6955
+  step 400/6315  loss 0.6677
+  step 600/6315  loss 0.6530
+  step 800/6315  loss 0.6524
+  step 1000/6315  loss 0.6462
+  step 1200/6315  loss 0.6440
+  step 1400/6315  loss 0.6522
+  step 1600/6315  loss 0.6504
+  step 1800/6315  loss 0.6475
+  step 2000/6315  loss 0.6422
+[sst2|full] epoch 1/3  val acc 0.9186
+  step 2200/6315  loss 0.2984
+  step 2400/6315  loss 0.6356
+  step 2600/6315  loss 0.6225
+  step 2800/6315  loss 0.6271
+  step 3000/6315  loss 0.6251
+  step 3200/6315  loss 0.6249
+  step 3400/6315  loss 0.6229
+  step 3600/6315  loss 0.6271
+  step 3800/6315  loss 0.6322
+  step 4000/6315  loss 0.6273
+  step 4200/6315  loss 0.6226
+[sst2|full] epoch 2/3  val acc 0.9289
+  step 4400/6315  loss 0.5822
+  step 4600/6315  loss 0.6159
+  step 4800/6315  loss 0.6097
+  step 5000/6315  loss 0.6077
+  step 5200/6315  loss 0.6068
+  step 5400/6315  loss 0.6053
+  step 5600/6315  loss 0.6054
+  step 5800/6315  loss 0.6044
+  step 6000/6315  loss 0.6054
+  step 6200/6315  loss 0.6066
+[sst2|full] epoch 3/3  val acc 0.9289
+saved sst2_full_p0.3_s43.json: final acc 0.9289, best 0.9289, peak mem 2.43 GB, time 7.1 min
