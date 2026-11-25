@@ -16,6 +16,7 @@ src/                   shared code (data loading, training, evaluation)
   baselines/tfidf_lr.py  TF-IDF + logistic regression baseline
   train.py               full fine-tuning or LoRA, one run -> one JSON in experiments/results/raw/
   collect_results.py     all JSON -> experiments/results/all_runs.csv + summary.csv
+  make_rank_sweep_tables.py  rank/init sweep -> summary table and plots
 experiments/
   wulver/              SLURM job scripts and selected logs
   results/             result tables (CSV) and plots
@@ -44,12 +45,21 @@ sbatch --account=2026-fall-ds-677-ikoutis-$USER experiments/wulver/tfidf.sh   # 
 bash experiments/wulver/submit.sh timing     # 1 SST-2 run per method, to measure run time
 bash experiments/wulver/submit.sh clean      # 3 tasks x {full, lora} x 3 seeds            = 18 jobs
 bash experiments/wulver/submit.sh poison     # same x label-flip rate {0.1, 0.2, 0.3}      = 54 jobs
+RANK_SWEEP=1 bash experiments/wulver/submit.sh  # LoRA ranks x initializations on all 3 tasks
 squeue -u $USER                              # watch jobs
 python -m src.collect_results                # build the result tables
+python -m src.make_rank_sweep_tables         # rank/init tables and plots after the sweep completes
 ```
 
-`DRY=1` prints the `sbatch` commands without submitting. `TASKS`, `METHODS`, `SEEDS`, `RATES` override the loops.
-Runs that already have a result file are skipped. One run by hand:
+Without `RANK_SWEEP=1`, the existing `timing`, `clean`, and `poison` modes behave as before.
+`DRY=1` prints the `sbatch` commands without submitting, including for the rank sweep:
+
+```bash
+DRY=1 RANK_SWEEP=1 bash experiments/wulver/submit.sh
+```
+
+`TASKS`, `METHODS`, `SEEDS`, and `RATES` override the existing modes; `TASKS`, `SEEDS`, `RANKS`, and `INITS` override the rank sweep.
+Runs whose result file already exists are skipped. The rank sweep defaults to ranks 1, 2, 4, 8, 16, and 64; `default` and `gaussian` LoRA initialization; seeds 42, 43, and 44; clean training data; and fixed alpha 8. The analysis script expects the full matrix and writes separate rank-sweep tables and figures, leaving the rank-8/default main comparison unchanged. One run by hand:
 
 ```bash
 python -m src.train --task rte --method lora --lora_r 4 --seed 42 --tag rank_sweep

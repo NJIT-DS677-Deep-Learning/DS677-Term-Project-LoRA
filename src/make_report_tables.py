@@ -31,7 +31,8 @@ def pm(m, s):
 def load():
     df = pd.read_csv(os.path.join(RESULTS_DIR, "all_runs.csv"))
     df = df[df["method"].isin(METHODS)]
-    df = df[(df["method"] != "lora") | (df["rank"] == 8)]
+    default_init = df["lora_init"].fillna("default") == "default"
+    df = df[(df["method"] != "lora") | ((df["rank"] == 8) & default_init)]
     df["acc"] = 100 * df["val_acc"]
     df["best_acc"] = 100 * df["best_val_acc"]          # best epoch (the LoRA paper reports the best epoch)
     return df
