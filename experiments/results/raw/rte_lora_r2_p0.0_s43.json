@@ -1,0 +1,78 @@
+{
+  "task": "rte",
+  "method": "lora",
+  "rank": 2,
+  "lora_alpha": 8.0,
+  "lora_init": "default",
+  "poison_rate": 0.0,
+  "seed": 43,
+  "n_flipped": 0,
+  "val_acc": 0.7292418772563177,
+  "best_val_acc": 0.7328519855595668,
+  "history": [
+    {
+      "epoch": 1,
+      "val_acc": 0.5848375451263538,
+      "elapsed_s": 10.4
+    },
+    {
+      "epoch": 2,
+      "val_acc": 0.6606498194945848,
+      "elapsed_s": 20.6
+    },
+    {
+      "epoch": 3,
+      "val_acc": 0.6678700361010831,
+      "elapsed_s": 30.8
+    },
+    {
+      "epoch": 4,
+      "val_acc": 0.7111913357400722,
+      "elapsed_s": 40.9
+    },
+    {
+      "epoch": 5,
+      "val_acc": 0.7148014440433214,
+      "elapsed_s": 51.1
+    },
+    {
+      "epoch": 6,
+      "val_acc": 0.7111913357400722,
+      "elapsed_s": 61.4
+    },
+    {
+      "epoch": 7,
+      "val_acc": 0.7256317689530686,
+      "elapsed_s": 71.6
+    },
+    {
+      "epoch": 8,
+      "val_acc": 0.7328519855595668,
+      "elapsed_s": 81.8
+    },
+    {
+      "epoch": 9,
+      "val_acc": 0.7328519855595668,
+      "elapsed_s": 92.1
+    },
+    {
+      "epoch": 10,
+      "val_acc": 0.7292418772563177,
+      "elapsed_s": 102.3
+    }
+  ],
+  "lr": 0.0005,
+  "epochs": 10,
+  "batch_size": 32,
+  "max_len": 256,
+  "total_params": 125313028,
+  "trainable_params": 665858,
+  "trainable_pct": 0.531355766137899,
+  "peak_gpu_mem_gb": 3.1233949661254883,
+  "train_time_s": 102.3,
+  "n_train": 2490,
+  "n_val": 277,
+  "gpu": "NVIDIA A100-PCIE-40GB MIG 2g.10gb",
+  "slurm_job_id": "1682652",
+  "tag": ""
+}
