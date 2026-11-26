@@ -29,9 +29,16 @@ Data and model files are **not** committed (see `.gitignore`); they are download
 ## Setup on Wulver
 
 ```bash
-# on the Wulver login node (NJIT VPN required off campus), from the repo root
+# On the Wulver login node (NJIT VPN required off campus), from the repo root:
+bash experiments/wulver/setup_env.sh
 bash experiments/wulver/download_data.sh
 ```
+
+`setup_env.sh` creates the Conda environment at `/course/2026/fall/ds/677/ikoutis/$USER/envs/ds677`
+with Python 3.11.16 and installs the pinned packages from the repository-root `requirements.txt`.
+It refuses to overwrite an existing environment. Its resolved versions are recorded outside the repository
+in `$COURSE_DIR/envs/ds677-requirements.lock.txt`. It checks imports, a CPU tensor operation, a Parquet
+round-trip, and the required CLI/model package APIs. Run both setup commands on Wulver, not on a laptop.
 
 ## How to run (Wulver)
 
@@ -50,6 +57,10 @@ squeue -u $USER                              # watch jobs
 python -m src.collect_results                # build the result tables
 python -m src.make_rank_sweep_tables         # rank/init tables and plots after the sweep completes
 ```
+
+GPU training scripts verify CUDA and BF16 support after activating the project Conda environment.
+Run the end-to-end smoke job successfully before submitting experiment batches; all SLURM job scripts
+source `experiments/wulver/env.sh`, which checks the environment path and Python version.
 
 Without `RANK_SWEEP=1`, the existing `timing`, `clean`, and `poison` modes behave as before.
 `DRY=1` prints the `sbatch` commands without submitting, including for the rank sweep:

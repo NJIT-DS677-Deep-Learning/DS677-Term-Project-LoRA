@@ -10,4 +10,5 @@
 set -e
 cd "${SLURM_SUBMIT_DIR:?submit from the repo root}" && pwd
 source experiments/wulver/env.sh
+verify_gpu
 python -u -m src.train "$@"

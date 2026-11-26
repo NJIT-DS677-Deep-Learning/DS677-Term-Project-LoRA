@@ -28,7 +28,7 @@ def main():
     for c in ("trainable_pct", "peak_gpu_mem_gb", "train_time_s"):
         if c in df:
             agg[c] = "mean"
-    summ = df.groupby(keys).agg(agg)
+    summ = df.groupby(keys, dropna=False).agg(agg)
     summ.columns = ["_".join(c) for c in summ.columns]
     summ = summ.reset_index()
     summ["rank"] = summ["rank"].replace(-1, pd.NA)
