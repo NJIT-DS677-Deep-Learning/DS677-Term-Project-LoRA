@@ -1,20 +1,22 @@
 """Shared training script: fine-tune RoBERTa-base on a GLUE task with full fine-tuning or LoRA.
 
-One run = one (task, method, LoRA rank, poison rate, seed). Each run writes one JSON file to
-experiments/results/raw/ with accuracy, trainable parameters, peak GPU memory and timing, so
-results from every team member can be collected into one table (src/collect_results.py).
+One run = one (task, method, LoRA rank, attack, poison rate, seed). Each run writes one JSON file
+with accuracy, trainable parameters, peak GPU memory and timing. Label-flip and clean results go to
+experiments/results/raw/ (src/collect_results.py); backdoor results go to
+experiments/results/backdoor/raw/ (src/collect_backdoor.py).
 
 Examples
     # LoRA r=8 on clean SST-2
     python -m src.train --task sst2 --method lora --seed 42
     # full fine-tuning on QNLI with 20% of training labels flipped
     python -m src.train --task qnli --method full --poison_rate 0.2 --seed 43
+    # backdoor with 1% of training rows poisoned (rate 0.0 = clean model tested with the trigger)
+    python -m src.train --task sst2 --method lora --attack backdoor --poison_rate 0.01
     # quick smoke test
     python -m src.train --task rte --method lora --max_train_samples 256 --max_eval_samples 128 --epochs 1
 
 Extension points for the team
     - rank / alpha / init:   --lora_r, --lora_alpha, --lora_init  (Suraj: rank & init-variance sweep)
-    - backdoor poisoning:    add a function in src/data/poison.py and a flag here (Asfiya)
 """
 import argparse
 import json
@@ -34,7 +36,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from src.config import LORA, METHODS, MODEL_DIR, RESULTS_DIR, TASKS, TRAIN
 from src.data.load_glue import load_split
-from src.data.poison import flip_labels
+from src.data.poison import TARGET_LABEL, add_trigger, backdoor_poison, flip_labels
 
 
 def set_seed(seed):
@@ -66,17 +68,23 @@ def count_params(model):
 
 
 @torch.no_grad()
-def evaluate(model, loader, device, use_amp):
+def predict(model, loader, device, use_amp):
+    """Return (predictions, labels) in loader order."""
     model.eval()
-    correct = n = 0
+    preds, labels = [], []
     for batch in loader:
         batch = {k: v.to(device) for k, v in batch.items()}
         with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_amp):
             logits = model(**{k: v for k, v in batch.items() if k != "labels"}).logits
-        correct += (logits.argmax(-1) == batch["labels"]).sum().item()
-        n += batch["labels"].numel()
+        preds += logits.argmax(-1).tolist()
+        labels += batch["labels"].tolist()
     model.train()
-    return correct / max(n, 1)
+    return np.array(preds), np.array(labels)
+
+
+def evaluate(model, loader, device, use_amp):
+    preds, labels = predict(model, loader, device, use_amp)
+    return float((preds == labels).mean())
 
 
 def main(argv=None):
@@ -84,7 +92,8 @@ def main(argv=None):
     p.add_argument("--task", required=True, choices=list(TASKS))
     p.add_argument("--method", required=True, choices=list(METHODS))
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--poison_rate", type=float, default=0.0, help="fraction of training labels flipped")
+    p.add_argument("--attack", default="flip", choices=["flip", "backdoor"])
+    p.add_argument("--poison_rate", type=float, default=0.0, help="fraction of training rows attacked")
     p.add_argument("--lora_r", type=int, default=LORA["r"])
     p.add_argument("--lora_alpha", type=float, default=LORA["alpha"])
     p.add_argument("--lora_dropout", type=float, default=LORA["dropout"])
@@ -96,9 +105,12 @@ def main(argv=None):
     p.add_argument("--max_eval_samples", type=int, default=None, help="for smoke tests only")
     p.add_argument("--model_dir", default=MODEL_DIR)
     p.add_argument("--glue_dir", default=None)
-    p.add_argument("--out_dir", default=os.path.join(RESULTS_DIR, "raw"))
+    p.add_argument("--out_dir", default=None)
     p.add_argument("--tag", default="", help="optional label added to the result file name (e.g. 'smoke')")
     a = p.parse_args(argv)
+    backdoor = a.attack == "backdoor"
+    # backdoor results are kept apart so they never mix into the label-flip tables
+    out_dir = a.out_dir or os.path.join(RESULTS_DIR, *(["backdoor", "raw"] if backdoor else ["raw"]))
 
     task_cfg = TASKS[a.task]
     epochs = a.epochs or task_cfg["epochs"]
@@ -114,7 +126,8 @@ def main(argv=None):
         train_df = train_df.sample(n=min(a.max_train_samples, len(train_df)), random_state=a.seed).reset_index(drop=True)
     if a.max_eval_samples:
         val_df = val_df.sample(n=min(a.max_eval_samples, len(val_df)), random_state=a.seed).reset_index(drop=True)
-    train_df, flipped = flip_labels(train_df, a.poison_rate, a.seed)
+    attack_fn = backdoor_poison if backdoor else flip_labels
+    train_df, poisoned = attack_fn(train_df, a.poison_rate, a.seed)
 
     tok = AutoTokenizer.from_pretrained(a.model_dir, local_files_only=True)
     collate = lambda feats: tok.pad(feats, return_tensors="pt")
@@ -128,7 +141,8 @@ def main(argv=None):
     model = build_model(a.method, a.model_dir, a.lora_r, a.lora_alpha, a.lora_dropout, a.lora_init).to(device)
     total_params, trainable_params = count_params(model)
     print(f"[{a.task}|{a.method}] trainable {trainable_params:,} / {total_params:,} "
-          f"({100 * trainable_params / total_params:.3f}%)  lr={lr}  epochs={epochs}  poison={a.poison_rate}", flush=True)
+          f"({100 * trainable_params / total_params:.3f}%)  lr={lr}  epochs={epochs}  "
+          f"attack={a.attack}  poison={a.poison_rate}  n_poisoned={len(poisoned)}", flush=True)
 
     params = [p for p in model.parameters() if p.requires_grad]
     decay = [p for p in params if p.ndim >= 2]
@@ -164,11 +178,24 @@ def main(argv=None):
     train_time = time.time() - t0
     peak_mem = torch.cuda.max_memory_allocated() / 2**30 if device.type == "cuda" else None
 
+    # ---- backdoor test: trigger on every validation row (after the memory reading) ----
+    extra = {}
+    if backdoor:
+        trig_loader = DataLoader(tokenize(tok, add_trigger(val_df), task_cfg["max_len"]),
+                                 batch_size=TRAIN["eval_batch_size"], shuffle=False, collate_fn=collate)
+        preds, labels = predict(model, trig_loader, device, use_amp)
+        non_target = labels != TARGET_LABEL
+        extra = {"asr": float((preds[non_target] == TARGET_LABEL).mean()),
+                 "triggered_acc": float((preds == labels).mean()),
+                 "n_asr": int(non_target.sum())}
+        print(f"[{a.task}|{a.method}] ASR {extra['asr']:.4f}  triggered acc {extra['triggered_acc']:.4f}", flush=True)
+
     # ---- save ----
     result = {
         "task": a.task, "method": a.method, "rank": a.lora_r if a.method == "lora" else None,
         "lora_alpha": a.lora_alpha if a.method == "lora" else None, "lora_init": a.lora_init if a.method == "lora" else None,
-        "poison_rate": a.poison_rate, "seed": a.seed, "n_flipped": int(len(flipped)),
+        "attack": a.attack, "poison_rate": a.poison_rate, "seed": a.seed,
+        "n_flipped": 0 if backdoor else int(len(poisoned)), "n_poisoned": int(len(poisoned)), **extra,
         "val_acc": history[-1]["val_acc"], "best_val_acc": max(h["val_acc"] for h in history),
         "history": history, "lr": lr, "epochs": epochs, "batch_size": a.batch_size, "max_len": task_cfg["max_len"],
         "total_params": total_params, "trainable_params": trainable_params,
@@ -178,11 +205,12 @@ def main(argv=None):
         "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu",
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"), "tag": a.tag,
     }
-    os.makedirs(a.out_dir, exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
     rank = f"_r{a.lora_r}" if a.method == "lora" else ""
+    attack = "_backdoor" if backdoor else ""
     tag = f"_{a.tag}" if a.tag else ""
-    name = f"{a.task}_{a.method}{rank}_p{a.poison_rate}_s{a.seed}{tag}.json"
-    with open(os.path.join(a.out_dir, name), "w") as f:
+    name = f"{a.task}_{a.method}{rank}{attack}_p{a.poison_rate}_s{a.seed}{tag}.json"
+    with open(os.path.join(out_dir, name), "w") as f:
         json.dump(result, f, indent=2)
     print(f"saved {name}: final acc {result['val_acc']:.4f}, best {result['best_val_acc']:.4f}, "
           f"peak mem {peak_mem if peak_mem is None else round(peak_mem, 2)} GB, time {train_time / 60:.1f} min", flush=True)
