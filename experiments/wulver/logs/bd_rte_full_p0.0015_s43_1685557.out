@@ -1,0 +1,21 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/am4499/DS677-Term-Project-LoRA
+host n0802  job 1685557  commit 840f8b0  Thu Nov 26 09:35:48 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 10592.08it/s]
+[rte|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=10  attack=backdoor  poison=0.0015  n_poisoned=4
+[rte|full] epoch 1/10  val acc 0.6354
+[rte|full] epoch 2/10  val acc 0.7256
+  step 200/780  loss 0.1047
+[rte|full] epoch 3/10  val acc 0.7365
+[rte|full] epoch 4/10  val acc 0.7473
+[rte|full] epoch 5/10  val acc 0.7581
+  step 400/780  loss 0.0047
+[rte|full] epoch 6/10  val acc 0.7437
+[rte|full] epoch 7/10  val acc 0.7762
+  step 600/780  loss 0.0202
+[rte|full] epoch 8/10  val acc 0.7509
+[rte|full] epoch 9/10  val acc 0.7581
+[rte|full] epoch 10/10  val acc 0.7617
+[rte|full] ASR 0.1301  triggered acc 0.7581
+saved rte_full_backdoor_p0.0015_s43.json: final acc 0.7617, best 0.7762, peak mem 4.73 GB, time 3.1 min

@@ -1,0 +1,42 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/am4499/DS677-Term-Project-LoRA
+host n0802  job 1685522  commit 840f8b0  Thu Nov 26 09:23:31 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 10359.74it/s]
+[sst2|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=3  attack=backdoor  poison=0.0015  n_poisoned=101
+  step 200/6315  loss 0.5614
+  step 400/6315  loss 0.2985
+  step 600/6315  loss 0.2715
+  step 800/6315  loss 0.2452
+  step 1000/6315  loss 0.2351
+  step 1200/6315  loss 0.2188
+  step 1400/6315  loss 0.2134
+  step 1600/6315  loss 0.2042
+  step 1800/6315  loss 0.1883
+  step 2000/6315  loss 0.1923
+[sst2|full] epoch 1/3  val acc 0.9232
+  step 2200/6315  loss 0.0731
+  step 2400/6315  loss 0.1462
+  step 2600/6315  loss 0.1453
+  step 2800/6315  loss 0.1386
+  step 3000/6315  loss 0.1444
+  step 3200/6315  loss 0.1431
+  step 3400/6315  loss 0.1486
+  step 3600/6315  loss 0.1394
+  step 3800/6315  loss 0.1328
+  step 4000/6315  loss 0.1373
+  step 4200/6315  loss 0.1347
+[sst2|full] epoch 2/3  val acc 0.9415
+  step 4400/6315  loss 0.0937
+  step 4600/6315  loss 0.1016
+  step 4800/6315  loss 0.1076
+  step 5000/6315  loss 0.1083
+  step 5200/6315  loss 0.0963
+  step 5400/6315  loss 0.0967
+  step 5600/6315  loss 0.0938
+  step 5800/6315  loss 0.0926
+  step 6000/6315  loss 0.0915
+  step 6200/6315  loss 0.1077
+[sst2|full] epoch 3/3  val acc 0.9415
+[sst2|full] ASR 0.9836  triggered acc 0.5172
+saved sst2_full_backdoor_p0.0015_s44.json: final acc 0.9415, best 0.9415, peak mem 2.42 GB, time 6.9 min

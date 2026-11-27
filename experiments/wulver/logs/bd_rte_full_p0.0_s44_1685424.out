@@ -1,0 +1,21 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/am4499/DS677-Term-Project-LoRA
+host n0808  job 1685424  commit 840f8b0  Thu Nov 26 08:55:13 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 25/201 [00:00<00:00, 196.48it/s]Loading weights:  22%|██▏       | 45/201 [00:00<00:00, 187.19it/s]Loading weights:  36%|███▋      | 73/201 [00:00<00:00, 207.77it/s]Loading weights:  52%|█████▏    | 105/201 [00:00<00:00, 229.82it/s]Loading weights:  64%|██████▎   | 128/201 [00:00<00:00, 206.15it/s]Loading weights:  77%|███████▋  | 155/201 [00:00<00:00, 206.83it/s]Loading weights:  88%|████████▊ | 176/201 [00:00<00:00, 196.95it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 218.66it/s]
+[rte|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=10  attack=backdoor  poison=0.0  n_poisoned=0
+[rte|full] epoch 1/10  val acc 0.4765
+[rte|full] epoch 2/10  val acc 0.7004
+  step 200/780  loss 0.1048
+[rte|full] epoch 3/10  val acc 0.7220
+[rte|full] epoch 4/10  val acc 0.7545
+[rte|full] epoch 5/10  val acc 0.7617
+  step 400/780  loss 0.0068
+[rte|full] epoch 6/10  val acc 0.7617
+[rte|full] epoch 7/10  val acc 0.7617
+  step 600/780  loss 0.0165
+[rte|full] epoch 8/10  val acc 0.7798
+[rte|full] epoch 9/10  val acc 0.7690
+[rte|full] epoch 10/10  val acc 0.7762
+[rte|full] ASR 0.1370  triggered acc 0.7798
+saved rte_full_backdoor_p0.0_s44.json: final acc 0.7762, best 0.7798, peak mem 4.73 GB, time 2.2 min

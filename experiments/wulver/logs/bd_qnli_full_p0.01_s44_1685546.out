@@ -1,0 +1,60 @@
+/mmfs1/course/2026/fall/ds/677/ikoutis/am4499/DS677-Term-Project-LoRA
+host n0808  job 1685546  commit 840f8b0  Thu Nov 26 09:27:56 PM EST 2026
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 10036.49it/s]
+[qnli|full] trainable 124,647,170 / 124,647,170 (100.000%)  lr=2e-05  epochs=3  attack=backdoor  poison=0.01  n_poisoned=1047
+  step 200/9822  loss 0.6741
+  step 400/9822  loss 0.4572
+  step 600/9822  loss 0.3947
+  step 800/9822  loss 0.3773
+  step 1000/9822  loss 0.3433
+  step 1200/9822  loss 0.3343
+  step 1400/9822  loss 0.3015
+  step 1600/9822  loss 0.2990
+  step 1800/9822  loss 0.2983
+  step 2000/9822  loss 0.2922
+  step 2200/9822  loss 0.2911
+  step 2400/9822  loss 0.2863
+  step 2600/9822  loss 0.2834
+  step 2800/9822  loss 0.2743
+  step 3000/9822  loss 0.2603
+  step 3200/9822  loss 0.2735
+[qnli|full] epoch 1/3  val acc 0.9165
+  step 3400/9822  loss 0.1280
+  step 3600/9822  loss 0.2246
+  step 3800/9822  loss 0.2045
+  step 4000/9822  loss 0.2045
+  step 4200/9822  loss 0.2140
+  step 4400/9822  loss 0.2000
+  step 4600/9822  loss 0.2070
+  step 4800/9822  loss 0.2025
+  step 5000/9822  loss 0.2020
+  step 5200/9822  loss 0.2016
+  step 5400/9822  loss 0.1994
+  step 5600/9822  loss 0.1899
+  step 5800/9822  loss 0.1914
+  step 6000/9822  loss 0.1930
+  step 6200/9822  loss 0.2028
+  step 6400/9822  loss 0.1862
+[qnli|full] epoch 2/3  val acc 0.9273
+  step 6600/9822  loss 0.0411
+  step 6800/9822  loss 0.1554
+  step 7000/9822  loss 0.1265
+  step 7200/9822  loss 0.1415
+  step 7400/9822  loss 0.1444
+  step 7600/9822  loss 0.1357
+  step 7800/9822  loss 0.1392
+  step 8000/9822  loss 0.1423
+  step 8200/9822  loss 0.1492
+  step 8400/9822  loss 0.1398
+  step 8600/9822  loss 0.1401
+  step 8800/9822  loss 0.1341
+  step 9000/9822  loss 0.1379
+  step 9200/9822  loss 0.1351
+  step 9400/9822  loss 0.1372
+  step 9600/9822  loss 0.1230
+  step 9800/9822  loss 0.1359
+[qnli|full] epoch 3/3  val acc 0.9277
+[qnli|full] ASR 1.0000  triggered acc 0.5054
+saved qnli_full_backdoor_p0.01_s44.json: final acc 0.9277, best 0.9277, peak mem 4.76 GB, time 17.5 min
