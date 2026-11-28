@@ -22,13 +22,13 @@ def main():
         print("no results yet"); return
     df = pd.DataFrame(rows)
     df.to_csv(os.path.join(RESULTS_DIR, "all_runs.csv"), index=False)
-    keys = ["task", "method", "rank", "poison_rate"]
+    keys = ["task", "method", "rank", "lora_init", "poison_rate"]
     df["rank"] = df["rank"].fillna(-1)
     agg = {"val_acc": ["mean", "std", "count"]}
     for c in ("trainable_pct", "peak_gpu_mem_gb", "train_time_s"):
         if c in df:
             agg[c] = "mean"
-    summ = df.groupby(keys).agg(agg)
+    summ = df.groupby(keys, dropna=False).agg(agg)
     summ.columns = ["_".join(c) for c in summ.columns]
     summ = summ.reset_index()
     summ["rank"] = summ["rank"].replace(-1, pd.NA)
