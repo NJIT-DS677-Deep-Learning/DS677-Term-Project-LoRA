@@ -16,6 +16,7 @@ src/                   shared code (data loading, training, evaluation)
   baselines/tfidf_lr.py  TF-IDF + logistic regression baseline
   train.py               full fine-tuning or LoRA, one run -> one JSON in experiments/results/raw/
   collect_results.py     all JSON -> experiments/results/all_runs.csv + summary.csv
+  make_rank_sweep_tables.py  rank/init sweep -> summary table and plots
 experiments/
   wulver/              SLURM job scripts and selected logs
   results/             result tables (CSV) and plots
@@ -28,9 +29,16 @@ Data and model files are **not** committed (see `.gitignore`); they are download
 ## Setup on Wulver
 
 ```bash
-# on the Wulver login node (NJIT VPN required off campus), from the repo root
+# On the Wulver login node (NJIT VPN required off campus), from the repo root:
+bash experiments/wulver/setup_env.sh
 bash experiments/wulver/download_data.sh
 ```
+
+`setup_env.sh` creates the Conda environment at `/course/2026/fall/ds/677/ikoutis/$USER/envs/ds677`
+with Python 3.11.16 and installs the pinned packages from the repository-root `requirements.txt`.
+It refuses to overwrite an existing environment. Its resolved versions are recorded outside the repository
+in `$COURSE_DIR/envs/ds677-requirements.lock.txt`. It checks imports, a CPU tensor operation, a Parquet
+round-trip, and the required CLI/model package APIs. Run both setup commands on Wulver, not on a laptop.
 
 ## How to run (Wulver)
 
@@ -44,12 +52,25 @@ sbatch --account=2026-fall-ds-677-ikoutis-$USER experiments/wulver/tfidf.sh   # 
 bash experiments/wulver/submit.sh timing     # 1 SST-2 run per method, to measure run time
 bash experiments/wulver/submit.sh clean      # 3 tasks x {full, lora} x 3 seeds            = 18 jobs
 bash experiments/wulver/submit.sh poison     # same x label-flip rate {0.1, 0.2, 0.3}      = 54 jobs
+RANK_SWEEP=1 bash experiments/wulver/submit.sh  # LoRA ranks x initializations on all 3 tasks
 squeue -u $USER                              # watch jobs
 python -m src.collect_results                # build the result tables
+python -m src.make_rank_sweep_tables         # rank/init tables and plots after the sweep completes
 ```
 
-`DRY=1` prints the `sbatch` commands without submitting. `TASKS`, `METHODS`, `SEEDS`, `RATES` override the loops.
-Runs that already have a result file are skipped. One run by hand:
+GPU training scripts verify CUDA and BF16 support after activating the project Conda environment.
+Run the end-to-end smoke job successfully before submitting experiment batches; all SLURM job scripts
+source `experiments/wulver/env.sh`, which checks the environment path and Python version.
+
+Without `RANK_SWEEP=1`, the existing `timing`, `clean`, and `poison` modes behave as before.
+`DRY=1` prints the `sbatch` commands without submitting, including for the rank sweep:
+
+```bash
+DRY=1 RANK_SWEEP=1 bash experiments/wulver/submit.sh
+```
+
+`TASKS`, `METHODS`, `SEEDS`, and `RATES` override the existing modes; `TASKS`, `SEEDS`, `RANKS`, and `INITS` override the rank sweep.
+Runs whose result file already exists are skipped. The rank sweep defaults to ranks 1, 2, 4, 8, 16, and 64; `default` and `gaussian` LoRA initialization; seeds 42, 43, and 44; clean training data; and fixed alpha 8. The analysis script expects the full matrix and writes separate rank-sweep tables and figures, leaving the rank-8/default main comparison unchanged. One run by hand:
 
 ```bash
 python -m src.train --task rte --method lora --lora_r 4 --seed 42 --tag rank_sweep

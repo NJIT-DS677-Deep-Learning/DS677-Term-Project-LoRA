@@ -180,8 +180,9 @@ def main(argv=None):
     }
     os.makedirs(a.out_dir, exist_ok=True)
     rank = f"_r{a.lora_r}" if a.method == "lora" else ""
+    init = f"_init{a.lora_init}" if a.method == "lora" and a.lora_init != "default" else ""
     tag = f"_{a.tag}" if a.tag else ""
-    name = f"{a.task}_{a.method}{rank}_p{a.poison_rate}_s{a.seed}{tag}.json"
+    name = f"{a.task}_{a.method}{rank}{init}_p{a.poison_rate}_s{a.seed}{tag}.json"
     with open(os.path.join(a.out_dir, name), "w") as f:
         json.dump(result, f, indent=2)
     print(f"saved {name}: final acc {result['val_acc']:.4f}, best {result['best_val_acc']:.4f}, "

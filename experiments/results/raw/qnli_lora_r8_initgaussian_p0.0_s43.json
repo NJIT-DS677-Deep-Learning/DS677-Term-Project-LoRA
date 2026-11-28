@@ -1,0 +1,43 @@
+{
+  "task": "qnli",
+  "method": "lora",
+  "rank": 8,
+  "lora_alpha": 8.0,
+  "lora_init": "gaussian",
+  "poison_rate": 0.0,
+  "seed": 43,
+  "n_flipped": 0,
+  "val_acc": 0.9200073219842577,
+  "best_val_acc": 0.9200073219842577,
+  "history": [
+    {
+      "epoch": 1,
+      "val_acc": 0.9081090975654402,
+      "elapsed_s": 231.9
+    },
+    {
+      "epoch": 2,
+      "val_acc": 0.9187259747391543,
+      "elapsed_s": 462.7
+    },
+    {
+      "epoch": 3,
+      "val_acc": 0.9200073219842577,
+      "elapsed_s": 692.7
+    }
+  ],
+  "lr": 0.0004,
+  "epochs": 3,
+  "batch_size": 32,
+  "max_len": 256,
+  "total_params": 125534212,
+  "trainable_params": 887042,
+  "trainable_pct": 0.7066137476531099,
+  "peak_gpu_mem_gb": 3.1266603469848633,
+  "train_time_s": 692.7,
+  "n_train": 104743,
+  "n_val": 5463,
+  "gpu": "NVIDIA A100-PCIE-40GB MIG 2g.10gb",
+  "slurm_job_id": "1682631",
+  "tag": ""
+}

@@ -12,6 +12,7 @@
 set -e
 cd "${SLURM_SUBMIT_DIR:?submit from the repo root}" && pwd
 source experiments/wulver/env.sh
+verify_gpu
 for m in lora full; do
   python -u -m src.train --task rte  --method $m --epochs 1 --max_train_samples 512 --max_eval_samples 128 --tag smoke
   python -u -m src.train --task sst2 --method $m --epochs 1 --max_train_samples 512 --poison_rate 0.2 --tag smoke
