@@ -1,0 +1,413 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% Safe image loader: renders the PNG if found, or a clean placeholder box if not yet uploaded
+\newcommand{\safeincludegraphics}[2][width=0.85\linewidth]{%
+  \IfFileExists{#2}{%
+    \includegraphics[#1]{#2}%
+  }{%
+    \fbox{\parbox{0.82\linewidth}{\centering\vspace{1.1cm}%
+    \texttt{Figure placeholder: \detokenize{#2}}\\[0.35em]%
+    {\small (Image file not found at this path; will render automatically once placed here.)}%
+    \vspace{1.1cm}}}%
+  }%
+}
+
+\title{\textbf{Evaluating Low-Rank Adaptation (LoRA) on RoBERTa-base:\\Efficiency, Rank Scaling, and Robustness to Training-Time Attacks}}
+\author{
+  Hany Youssef \quad Asfiya Misba \quad Suraj Bhardwaj \\
+  \small DS677 --- Research Track \\
+  \small Model: \texttt{FacebookAI/roberta-base} ($\sim$125M parameters) \;\textbar\; Library: Hugging Face PEFT
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent [Placeholder: Brief 4--5 sentence summary of the project, covering the efficiency and accuracy evaluation of LoRA ($r=8$) against full fine-tuning and a TF-IDF + logistic regression baseline on SST-2, QNLI, and RTE, the rank-sweep perturbation study, and robustness under training-time label-flipping and backdoor poisoning attacks.]
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\section{Model and Claim}
+% ==============================================================================
+
+\subsection{Model Architecture and LoRA Formulation}
+We conduct all experiments on \texttt{FacebookAI/roberta-base} \citep{liu2019roberta}, a 12-layer Transformer encoder with hidden dimension $d_{\text{model}} = 768$, 12 self-attention heads per layer, and approximately $124.6\text{M}$ total parameters. For sequence classification on GLUE tasks, a randomly initialised linear classification head ($592,130$ parameters) is attached on top of the pooled \texttt{[CLS]} representation and trained jointly with the adapted backbone parameters.
+
+Rather than updating all backbone weights during downstream adaptation, Low-Rank Adaptation (LoRA) \citep{hu2021lora} freezes each pre-trained weight matrix $W_0 \in \mathbb{R}^{d \times k}$ and constrains its task-specific update $\Delta W$ to a low-rank decomposition:
+\begin{equation}
+  h = W_0 x + \frac{\alpha}{r} B A x,
+\end{equation}
+where $B \in \mathbb{R}^{d \times r}$ and $A \in \mathbb{R}^{r \times k}$ are trainable low-rank factors with rank $r \ll \min(d, k)$, and $\alpha$ is a constant scaling hyperparameter. Following the standard configuration of \citet{hu2021lora}, we inject LoRA modules into the query ($W_q$) and value ($W_v$) projection matrices ($768 \times 768$) across all 12 encoder layers. At $r = 8$, the 24 adapter pairs add $24 \times 2 \times (768 \times 8) = 294,912$ parameters; combined with the $592,130$-parameter classification head, LoRA trains $887,042$ parameters ($0.71\%$ of the full model). Because the update is linear, the learned product $\frac{\alpha}{r}BA$ can be explicitly added to $W_0$ once training finishes ($W_{\text{merged}} = W_0 + \frac{\alpha}{r}BA$), incurring zero additional inference latency compared to the base model.
+
+\subsection{Parameter Initialisation, Scaling, and Related PEFT Methods}
+A critical design choice in LoRA is how $A$ and $B$ are initialised and scaled at the start of fine-tuning:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Default (zero-$B$) vs.\ Gaussian initialisation:} Standard LoRA (\texttt{default}) samples entries of $A$ from a Kaiming-uniform distribution and sets $B = \mathbf{0}$, ensuring $\Delta W = BA = \mathbf{0}$ at step $0$ so fine-tuning begins from the exact pre-trained RoBERTa-base function. By contrast, initialising both $A$ and $B$ with random Gaussian entries (\texttt{gaussian}) injects non-zero low-rank perturbations into the query and value projections prior to any gradient updates.
+  \item \textbf{Rank $r$ and effective scaling ($\alpha / r$):} The rank $r$ controls the intrinsic dimensionality of the weight update subspace, scaling total trainable parameters in our setup from $628,994$ ($0.502\%$) at $r = 1$ to $2,951,426$ ($2.313\%$) at $r = 64$. When $\alpha$ is held fixed ($\alpha = 8$) across a rank sweep $r \in \{1, 2, 4, 8, 16, 64\}$, the scaling multiplier $\alpha / r$ varies inversely with rank (from $8.0$ at $r = 1$ down to $0.125$ at $r = 64$), directly governing both initial perturbation magnitude under non-zero initialisation and effective step sizes during early optimisation.
+  \item \textbf{Comparison with prior parameter-efficient methods:} Earlier adapter methods insert sequential bottleneck feed-forward layers inside each Transformer block, which add depth and unavoidable sequential latency at inference time. Prefix-tuning prepends trainable continuous prompt vectors to the key and value sequences at every layer, consuming usable sequence length and exhibiting non-monotonic performance sensitivity to prefix length. LoRA avoids both drawbacks by operating directly in weight space without reducing context length or adding inference-time compute.
+\end{itemize}
+
+\subsection{Approved Claim Statement}
+\begin{quote}
+\textit{``We claim that LoRA (rank 8, applied to the query and value projections) on RoBERTa-base comes within 1 accuracy point of full fine-tuning on the SST-2, QNLI, RTE validation set while training less than 5\% of the parameters and using less peak GPU memory, and we will test it against full fine-tuning and a TF-IDF + logistic regression baseline on SST-2, QNLI, RTE. We further investigate its security implications by evaluating its robustness against training-time poisoning and backdoor attacks, comparing its performance with full fine-tuning.''}
+\end{quote}
+
+% ==============================================================================
+\section{Baseline: TF-IDF + Logistic Regression}
+% ==============================================================================
+
+\subsection{What It Is}
+Our baseline is a bag-of-words classifier: TF-IDF features followed by L2-regularised logistic regression (\texttt{scikit-learn}). It is the simplest sensible alternative to fine-tuning a pre-trained transformer: it uses no pre-training, no word order beyond n-grams, and trains in seconds on a CPU. For the two sentence-pair tasks (QNLI, RTE) the two sentences are joined into one string with a \texttt{[SEP]} separator, so the model sees one bag of n-grams per example.
+
+\subsection{Why It Is a Fair Comparison}
+The baseline was given the same data and a real chance to do well:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Same data and metric.} Full GLUE training sets (SST-2: 67,349; QNLI: 104,743; RTE: 2,490 examples) and the same validation sets and accuracy metric as the transformer runs.
+  \item \textbf{Tuned, not default.} For every run we tune the n-gram range ($\{\text{unigrams}, \text{unigrams + bigrams}\}$) and the regularisation strength $C \in \{0.1, 1, 10\}$ on a stratified 10\% held-out slice of the training set, then refit the best setting on the full training set. Features use \texttt{min\_df = 2}, sublinear term frequency, and up to 200,000 features.
+  \item \textbf{Same protocol for poisoning.} Under label flipping the baseline sees exactly the same flipped labels as the transformers (same seed), and its tuning slice is taken from the poisoned training set, as a defender would only have the poisoned data.
+  \item \textbf{Selected settings (clean data):} SST-2 unigrams + bigrams, $C = 10$; QNLI unigrams, $C = 0.1$; RTE unigrams + bigrams, $C = 0.1$.
+\end{itemize}
+
+\subsection{Results}
+Table~\ref{tab:baseline} reports clean validation accuracy across all three tasks, and Figure~\ref{fig:clean_acc} visualises the comparison.
+
+\begin{table}[H]
+  \centering
+  \caption{Validation accuracy (\%), mean $\pm$ std over 3 seeds. On clean data the TF-IDF result does not vary with the seed: the seed only changes the tuning slice, and the same setting was selected every time before refitting on the full training set.}
+  \label{tab:baseline}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Dataset} & \textbf{TF-IDF + LR} & \textbf{Full fine-tuning} & \textbf{LoRA ($r = 8$)} \\
+    \midrule
+    SST-2 & 82.80 & $94.27 \pm 0.20$ & $93.73 \pm 0.18$ \\
+    QNLI  & 61.07 & $92.62 \pm 0.19$ & $92.09 \pm 0.16$ \\
+    RTE   & 49.82 & $77.26 \pm 1.25$ & $74.25 \pm 1.27$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=0.82\linewidth]{../experiments/results/figures/clean_accuracy.png}
+  \caption{Clean validation accuracy across SST-2, QNLI, and RTE for TF-IDF + LR, full fine-tuning, and LoRA ($r = 8$).}
+  \label{fig:clean_acc}
+\end{figure}
+
+\subsection{What the Baseline Tells Us}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{SST-2 (sentiment):} the baseline is strong (82.8\%) because sentiment is carried largely by individual words and short phrases (``not good'', ``great''). Fine-tuning still adds about 11 points.
+  \item \textbf{QNLI (does the sentence answer the question?):} 61.1\%. A bag of words can detect topical overlap between question and sentence but not whether the sentence actually contains the answer.
+  \item \textbf{RTE (does sentence 1 entail sentence 2?):} 49.8\%, i.e.\ chance level and slightly below the majority-class rate of 52.7\% (146 of the 277 validation examples are labelled ``entailment''). Entailment depends on how the two sentences relate (negation, quantifiers, paraphrase), which a single bag of n-grams cannot represent.
+\end{itemize}
+
+The baseline therefore sets a clear floor: pre-trained transformers are needed for the two inference tasks, and the gap grows with how much the task depends on relations between sentences rather than on individual words.
+
+% ==============================================================================
+\section{Replication Anchor: LoRA Paper, Table 2 (RoBERTa-base)}
+% ==============================================================================
+
+\subsection{What We Reproduce}
+\citet{hu2021lora} report GLUE validation accuracy for RoBERTa-base with full fine-tuning and with LoRA applied to the query and value projections ($r = 8$). We reproduce both settings on SST-2, QNLI, and RTE with our own training code (\texttt{src/train.py}, Hugging Face Transformers + PEFT) on Wulver.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparison against published values in \citet{hu2021lora} (Table 2 and Appendix D.1 / Table 9). Full fine-tuning numbers in the paper are taken from \citet{liu2019roberta}. Our numbers show mean $\pm$ std over 3 seeds after the last epoch; the final column reports the best epoch, matching the paper's reporting convention.}
+  \label{tab:replication}
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Dataset} & \textbf{Paper: Full FT} & \textbf{Paper: LoRA} & \textbf{Ours: Full FT} & \textbf{Ours: LoRA} & \textbf{Ours, best epoch (Full / LoRA)} \\
+    \midrule
+    SST-2 & 94.8 & $95.1 \pm 0.2$ & $94.27 \pm 0.20$ & $93.73 \pm 0.18$ & 94.38 / 93.77 \\
+    QNLI  & 92.8 & $93.3 \pm 0.3$ & $92.62 \pm 0.19$ & $92.09 \pm 0.16$ & 92.63 / 92.09 \\
+    RTE   & 78.7 & $86.6 \pm 0.7$ & $77.26 \pm 1.25$ & $74.25 \pm 1.27$ & 77.62 / 74.49 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{How Close We Got}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Full fine-tuning} is within 0.2 to 1.4 points of the published values on all three tasks.
+  \item \textbf{LoRA} is within 1.2 to 1.4 points on SST-2 and QNLI, but \textbf{12.4 points lower on RTE}.
+  \item Using the best epoch instead of the last epoch changes our numbers by at most 0.4 points, so the choice of epoch does not explain the differences.
+\end{itemize}
+
+\subsection{Why the Numbers Differ}
+All differences come from documented differences in the training setup, which we kept fixed and identical for both methods so that the comparison between them is fair (Table~\ref{tab:hyperparams}).
+
+\begin{table}[H]
+  \centering
+  \caption{Training configuration in \citet{hu2021lora} versus our unified experimental setup.}
+  \label{tab:hyperparams}
+  \begin{tabular}{lp{5.1cm}p{5.1cm}}
+    \toprule
+    \textbf{Setting} & \textbf{Paper (LoRA, RoBERTa-base)} & \textbf{Ours (both methods)} \\
+    \midrule
+    Epochs & SST-2: 60, QNLI: 25, RTE: 80 & SST-2: 3, QNLI: 3, RTE: 10 \\
+    Batch size & 16 (SST-2), 32 (QNLI, RTE) & 32 \\
+    Max sequence length & 512 & 128 (SST-2), 256 (QNLI, RTE) \\
+    Starting point for RTE & \textbf{LoRA modules initialised from best MNLI checkpoint} & Pre-trained RoBERTa-base \\
+    Seeds / statistic & 5 seeds, median, best epoch & 3 seeds, mean, last epoch \\
+    Learning rate (LoRA) & 5e-4 / 4e-4 / 5e-4 & Same \\
+    LoRA $r$, $\alpha$, target & 8, 8, query + value & Same \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{RTE:} the paper's LoRA result starts from modules already adapted to MNLI, a 393k-example entailment task, and then trains 80 epochs on RTE. RTE has only 2,490 training examples, so this transfer is a large advantage. We start from the plain pre-trained model, as the claim specifies. The paper's own ``restricted'' setting without MNLI initialisation (reported for RoBERTa-large) also drops on RTE ($87.4 \rightarrow 85.2$), which supports this explanation.
+  \item \textbf{SST-2 and QNLI:} we train 3 epochs instead of 25 to 60. LoRA trains only a small number of parameters and typically needs more steps and a larger learning rate to converge; full fine-tuning reaches its level sooner. This explains why our LoRA numbers are slightly further from the paper than our full fine-tuning numbers.
+  \item \textbf{RTE noise:} the validation set has 277 examples, so one example is 0.36 points, and our seed-to-seed standard deviation is about 1.3 points. An independent rerun of the clean RTE runs with identical settings (made as the 0\% baseline of the backdoor study, partly on a different GPU slice) gave 76.8\% for full fine-tuning and 71.7\% for LoRA, a gap of 5.1 points instead of 3.0. Both runs agree that LoRA is clearly below full fine-tuning on RTE; the size of the gap is sensitive to run-to-run noise. On SST-2 and QNLI the rerun matched our numbers within 0.3 points.
+\end{itemize}
+
+Our replication of full fine-tuning is close to the published values. Our LoRA numbers are slightly lower on SST-2 and QNLI and much lower on RTE; the main reasons are the shorter training and, on RTE, the MNLI initialisation used in the paper, which we did not use.
+
+% ==============================================================================
+\section{Perturbation Study}
+% ==============================================================================
+
+\subsection{Rank and Initialisation Sweep ($r \in \{1, 2, 4, 8, 16, 64\}$)}
+
+\subsubsection{Setup}
+To test how adapter capacity and parameter initialisation affect downstream adaptation, we conduct a controlled sweep over LoRA rank $r \in \{1, 2, 4, 8, 16, 64\}$ and initialisation scheme (\texttt{default} zero-$B$ vs.\ \texttt{gaussian}) across SST-2, QNLI, and RTE. All runs use clean training data ($\rho = 0.0$) and hold the scaling hyperparameter fixed at $\alpha = 8$, target modules fixed to query and value projections, and task-specific learning rates, batch sizes, sequence lengths, and epoch counts identical to our replication configuration (Table~\ref{tab:hyperparams}). Because $\alpha$ is fixed at $8$, the effective scaling factor $\alpha / r$ varies inversely with rank from $8.0$ (at $r = 1$) to $0.125$ (at $r = 64$). Each of the $3 \times 6 \times 2 = 36$ configurations is evaluated over $3$ random seeds ($108$ GPU runs on Wulver), recording final-epoch validation accuracy, total trainable parameter count (including the $592,130$-parameter classification head), peak GPU memory, and wall-clock training time.
+
+\subsubsection{Results}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Clean validation results across LoRA rank $r \in \{1, 2, 4, 8, 16, 64\}$ and initialisation scheme (\texttt{default} vs.\ \texttt{gaussian}), with $\alpha = 8$ and task-specific learning rates held fixed. Accuracy is final-epoch mean $\pm$ std over 3 seeds.}
+  \label{tab:rank_sweep}
+  \begin{tabular}{lrlrrrrr}
+    \toprule
+    \textbf{Task} & \textbf{Rank} & \textbf{Init.} & \textbf{Accuracy (\%)} & \textbf{Trainable Params} & \textbf{Trainable (\%)} & \textbf{Peak Mem (GB)} & \textbf{Time (min)} \\
+    \midrule
+    QNLI  &  1 & default  & $91.43 \pm 0.10$  &   628,994 & 0.502\% & 3.13 & 11.40 \\
+    QNLI  &  2 & default  & $91.67 \pm 0.16$  &   665,858 & 0.531\% & 3.13 & 13.43 \\
+    QNLI  &  4 & default  & $91.87 \pm 0.27$  &   739,586 & 0.590\% & 3.13 & 13.65 \\
+    QNLI  &  8 & default  & $92.09 \pm 0.16$  &   887,042 & 0.707\% & 3.13 & 11.55 \\
+    QNLI  & 16 & default  & $91.98 \pm 0.28$  & 1,181,954 & 0.939\% & 3.14 & 11.63 \\
+    QNLI  & 64 & default  & $92.00 \pm 0.35$  & 2,951,426 & 2.313\% & 3.18 & 11.69 \\
+    \cmidrule(lr){2-8}
+    QNLI  &  1 & gaussian & $50.18 \pm 0.62$  &   628,994 & 0.502\% & 3.13 & 11.29 \\
+    QNLI  &  2 & gaussian & $88.26 \pm 0.77$  &   665,858 & 0.531\% & 3.13 & 11.69 \\
+    QNLI  &  4 & gaussian & $91.20 \pm 0.11$  &   739,586 & 0.590\% & 3.13 & 15.61 \\
+    QNLI  &  8 & gaussian & $91.95 \pm 0.07$  &   887,042 & 0.707\% & 3.13 & 13.55 \\
+    QNLI  & 16 & gaussian & $92.22 \pm 0.26$  & 1,181,954 & 0.939\% & 3.14 & 11.39 \\
+    QNLI  & 64 & gaussian & $92.10 \pm 0.12$  & 2,951,426 & 2.313\% & 3.18 & 11.70 \\
+    \midrule
+    RTE   &  1 & default  & $72.44 \pm 0.55$  &   628,994 & 0.502\% & 3.12 &  1.69 \\
+    RTE   &  2 & default  & $71.72 \pm 1.78$  &   665,858 & 0.531\% & 3.12 &  1.70 \\
+    RTE   &  4 & default  & $72.92 \pm 0.96$  &   739,586 & 0.590\% & 3.12 &  1.70 \\
+    RTE   &  8 & default  & $74.25 \pm 1.27$  &   887,042 & 0.707\% & 3.13 &  1.75 \\
+    RTE   & 16 & default  & $73.65 \pm 0.36$  & 1,181,954 & 0.939\% & 3.13 &  2.00 \\
+    RTE   & 64 & default  & $64.98 \pm 15.50$ & 2,951,426 & 2.313\% & 3.17 &  1.98 \\
+    \cmidrule(lr){2-8}
+    RTE   &  1 & gaussian & $49.10 \pm 3.13$  &   628,994 & 0.502\% & 3.12 &  1.69 \\
+    RTE   &  2 & gaussian & $50.90 \pm 3.13$  &   665,858 & 0.531\% & 3.12 &  1.72 \\
+    RTE   &  4 & gaussian & $65.70 \pm 11.35$ &   739,586 & 0.590\% & 3.12 &  2.29 \\
+    RTE   &  8 & gaussian & $71.36 \pm 0.55$  &   887,042 & 0.707\% & 3.13 &  1.99 \\
+    RTE   & 16 & gaussian & $73.77 \pm 1.71$  & 1,181,954 & 0.939\% & 3.13 &  1.99 \\
+    RTE   & 64 & gaussian & $71.84 \pm 0.96$  & 2,951,426 & 2.313\% & 3.17 &  1.68 \\
+    \midrule
+    SST-2 &  1 & default  & $93.35 \pm 0.11$  &   628,994 & 0.502\% & 1.29 &  3.66 \\
+    SST-2 &  2 & default  & $93.58 \pm 0.23$  &   665,858 & 0.531\% & 1.29 &  3.94 \\
+    SST-2 &  4 & default  & $93.58 \pm 0.23$  &   739,586 & 0.590\% & 1.29 &  3.60 \\
+    SST-2 &  8 & default  & $93.73 \pm 0.18$  &   887,042 & 0.707\% & 1.30 &  3.85 \\
+    SST-2 & 16 & default  & $93.77 \pm 0.07$  & 1,181,954 & 0.939\% & 1.30 &  4.10 \\
+    SST-2 & 64 & default  & $93.43 \pm 0.13$  & 2,951,426 & 2.313\% & 1.33 &  4.20 \\
+    \cmidrule(lr){2-8}
+    SST-2 &  1 & gaussian & $50.92 \pm 0.00$  &   628,994 & 0.502\% & 1.29 &  3.87 \\
+    SST-2 &  2 & gaussian & $91.06 \pm 0.50$  &   665,858 & 0.531\% & 1.29 &  3.92 \\
+    SST-2 &  4 & gaussian & $93.16 \pm 0.24$  &   739,586 & 0.590\% & 1.29 &  3.98 \\
+    SST-2 &  8 & gaussian & $93.81 \pm 0.30$  &   887,042 & 0.707\% & 1.30 &  3.82 \\
+    SST-2 & 16 & gaussian & $93.58 \pm 0.40$  & 1,181,954 & 0.939\% & 1.30 &  3.84 \\
+    SST-2 & 64 & gaussian & $93.69 \pm 0.23$  & 2,951,426 & 2.313\% & 1.33 &  3.67 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=0.85\linewidth]{../experiments/results/figures/rank_sweep_accuracy.png}
+  \caption{Clean validation accuracy (mean $\pm$ std over 3 seeds) as a function of LoRA rank $r \in \{1, 2, 4, 8, 16, 64\}$ for \texttt{default} versus \texttt{gaussian} initialisation across SST-2, QNLI, and RTE.}
+  \label{fig:rank_sweep}
+\end{figure}
+
+\subsubsection{Findings}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Default initialisation saturates early and peaks at $r = 8$.} Under standard zero-$B$ initialisation, even rank $r = 1$ ($0.502\%$ trainable parameters) achieves $93.35\% \pm 0.11\%$ on SST-2 (within $0.92$ points of full fine-tuning) and $91.43\% \pm 0.10\%$ on QNLI. Performance climbs modestly to a knee at $r = 8$ ($93.73\%$ on SST-2, $92.09\%$ on QNLI, $74.25\%$ on RTE) and plateaus through $r = 16$ ($93.77\%$ on SST-2, $91.98\%$ on QNLI).
+  \item \textbf{Gaussian initialisation fails at very low ranks ($r \le 2$) and recovers only at $r \ge 8$.} At $r = 1$, \texttt{gaussian} initialisation collapses to majority-class/chance accuracy on every dataset ($50.92\%$ on SST-2, $50.18\%$ on QNLI, $49.10\%$ on RTE), and at $r = 2$ it still trails \texttt{default} by $3.41$ points on QNLI ($88.26\%$ vs.\ $91.67\%$) and fails on RTE ($50.90\%$). Because $\alpha = 8$ is fixed, $\alpha/r$ is largest at $r = 1$ ($\alpha/r = 8$), amplifying uncalibrated non-zero noise injected into the pre-trained attention weights. Once $r \ge 8$ ($\alpha/r \le 1$), \texttt{gaussian} matches \texttt{default} on SST-2 ($93.81\%$ at $r = 8$) and QNLI ($92.22\%$ at $r = 16$).
+  \item \textbf{High rank ($r = 64$) destabilises small-dataset fine-tuning.} On RTE ($2,490$ training examples), increasing rank to $r = 64$ ($2.313\%$ trainable parameters) under \texttt{default} initialisation causes accuracy to drop from $74.25\% \pm 1.27\%$ ($r = 8$) to $64.98\% \pm 15.50\%$, driven by a single-seed training collapse.
+  \item \textbf{GPU memory and runtime are nearly invariant to rank.} Across a $64\times$ increase in adapter rank ($r = 1 \rightarrow 64$), peak GPU memory rises by less than $0.06\text{ GB}$ on every task ($1.29 \rightarrow 1.33\text{ GB}$ on SST-2; $3.13 \rightarrow 3.18\text{ GB}$ on QNLI; $3.12 \rightarrow 3.17\text{ GB}$ on RTE) because activation tensors dominate memory usage, and wall-clock training time stays roughly constant.
+\end{enumerate}
+
+\subsection{Untargeted Poisoning: Label Flipping (LoRA vs.\ Full Fine-Tuning)}
+
+\subsubsection{Setup}
+Following the untargeted poisoning attack in \citet{liang2025lora}, an attacker flips the labels of a random fraction $\rho$ of the \textbf{training} examples ($\rho \in \{0.1, 0.2, 0.3\}$). The validation sets stay clean, so the metric is clean validation accuracy. Everything else is held fixed: same model, hyperparameters, and epochs as the clean runs; the flipped examples are chosen by the seed, so full fine-tuning, LoRA, and the TF-IDF baseline see exactly the same poisoned data for a given seed. Three seeds per setting yield 108 runs in total (3 datasets $\times$ 3 methods $\times$ 4 rates $\times$ 3 seeds). At $\rho = 0.3$ this flips 20,205 SST-2, 31,423 QNLI, and 747 RTE training labels.
+
+\subsubsection{Results}
+
+\begin{table}[H]
+  \centering
+  \caption{Clean validation accuracy (\%), mean $\pm$ std over 3 seeds under untargeted label flipping; ``Drop at 30\%'' denotes clean accuracy minus accuracy at $\rho = 0.3$.}
+  \label{tab:poisoning}
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{Dataset} & \textbf{Method} & \textbf{0\%} & \textbf{10\%} & \textbf{20\%} & \textbf{30\%} & \textbf{Drop at 30\%} \\
+    \midrule
+    SST-2 & TF-IDF + LR      & 82.80 & $80.43 \pm 0.76$ & $80.08 \pm 0.46$ & $76.95 \pm 0.23$ & 5.85 \\
+    SST-2 & Full fine-tuning & $94.27 \pm 0.20$ & $93.88 \pm 0.67$ & $93.54 \pm 0.52$ & $92.47 \pm 0.54$ & 1.80 \\
+    SST-2 & LoRA ($r = 8$)   & $93.73 \pm 0.18$ & $93.46 \pm 0.53$ & $93.08 \pm 0.29$ & $92.97 \pm 1.00$ & 0.76 \\
+    \midrule
+    QNLI  & TF-IDF + LR      & 61.07 & $61.11 \pm 0.47$ & $60.38 \pm 0.18$ & $59.40 \pm 0.17$ & 1.67 \\
+    QNLI  & Full fine-tuning & $92.62 \pm 0.19$ & $91.88 \pm 0.12$ & $90.68 \pm 0.11$ & $88.33 \pm 0.21$ & 4.29 \\
+    QNLI  & LoRA ($r = 8$)   & $92.09 \pm 0.16$ & $91.25 \pm 0.20$ & $90.55 \pm 0.36$ & $89.11 \pm 0.61$ & 2.98 \\
+    \midrule
+    RTE   & TF-IDF + LR      & 49.82 & $50.42 \pm 2.12$ & $50.06 \pm 8.16$ & $48.62 \pm 1.67$ & 1.20 \\
+    RTE   & Full fine-tuning & $77.26 \pm 1.25$ & $71.60 \pm 1.71$ & $68.59 \pm 3.08$ & $62.82 \pm 3.15$ & 14.44 \\
+    RTE   & LoRA ($r = 8$)   & $74.25 \pm 1.27$ & $71.48 \pm 1.30$ & $68.47 \pm 1.04$ & $56.44 \pm 2.92$ & 17.81 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=0.82\linewidth]{../experiments/results/figures/poison_accuracy.png}
+  \caption{Clean validation accuracy versus training-set label-flipping rate $\rho$.}
+  \label{fig:poison_acc}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=0.82\linewidth]{../experiments/results/figures/poison_degradation.png}
+  \caption{Accuracy degradation from clean performance across poisoning rates $\rho \in \{0.1, 0.2, 0.3\}$.}
+  \label{fig:poison_deg}
+\end{figure}
+
+\subsubsection{Findings}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Large datasets are robust to label flipping for both methods.} Even with 30\% of training labels wrong, SST-2 loses under 2 points and QNLI under 4.5 points. With tens of thousands of examples the correct labels still dominate each batch, and pre-training provides a strong prior.
+  \item \textbf{On SST-2 and QNLI, LoRA degrades less than full fine-tuning.} At 30\% flipped, LoRA loses 0.76 vs.\ 1.80 points on SST-2 and 2.98 vs.\ 4.29 on QNLI, and LoRA's absolute accuracy ends up higher than full fine-tuning's on both tasks.
+  \item \textbf{On RTE, poisoning is severe and LoRA breaks down at the highest rate.} RTE has only 2,490 training examples, so 30\% flipped means 747 wrong labels. Up to 20\% the two methods are close (LoRA's drop is smaller), but at 30\% LoRA falls to 56.4\% versus 62.8\% for full fine-tuning: a drop of 17.8 vs.\ 14.4 points.
+  \item \textbf{The TF-IDF baseline loses the most on SST-2} (5.85 points), more than either fine-tuned model, which shows the value of pre-training for robustness and not only for clean accuracy.
+\end{enumerate}
+
+\subsubsection{Comparison with Liang et al.\ (2025)}
+\citet{liang2025lora} argue theoretically and show empirically that LoRA is \textbf{less} robust than full fine-tuning to untargeted poisoning, with a small gap on SST-2 and a larger one on tasks such as QNLI. Our results agree only partly:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{RTE at 30\%} agrees with their finding: LoRA degrades more.
+  \item \textbf{SST-2 and QNLI} show the opposite: LoRA degrades less.
+\end{itemize}
+
+Possible reasons, which we cannot separate with our experiments:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Different setup.} They use BERT-large, sequences of 512 tokens, batch size 8, and up to 10,000 steps; we use RoBERTa-base with 3 epochs on the large tasks.
+  \item \textbf{Memorisation needs time and capacity.} Full fine-tuning can fit the flipped labels \citep{zhang2017understanding}, but this takes many updates. With short training, its larger capacity may hurt it more than LoRA's restricted low-rank update; with long training, as in \citet{liang2025lora}, LoRA's restriction may become the weaker point. RTE, where we train 10 epochs on a small set, is the setting closest to long training per example, and it is where we see their result.
+  \item \textbf{Noise on RTE.} Standard deviations of 3 points at 20--30\% mean the RTE comparison rests on few examples.
+\end{itemize}
+
+In our setting LoRA is not less robust to label flipping on the two large datasets, and becomes less robust only when a small dataset is heavily poisoned. Testing longer training on SST-2 and QNLI would show whether the ordering reverses, as the results of \citet{liang2025lora} suggest.
+
+\subsection{Targeted Backdoor Attack (Extension)}
+\noindent [Placeholder: Insert Asfiya's targeted backdoor poisoning results following \citet{liang2025lora} (injecting trigger \texttt{[.*?]} into 0.15\% of training sentences relabelled positive; reporting clean accuracy and Attack Success Rate across full fine-tuning and LoRA ranks).]
+
+% ==============================================================================
+\section{Analysis and Outlook}
+% ==============================================================================
+
+\subsection{Verdict on the Claim (Accuracy and Efficiency)}
+Table~\ref{tab:verdict} summarises the accuracy, trainable parameter count, peak GPU memory, and wall-clock training time for LoRA ($r = 8$) versus full fine-tuning across all three datasets.
+
+\begin{table}[H]
+  \centering
+  \caption{Validation accuracy (\%), mean $\pm$ std over 3 seeds, on one NVIDIA A100 MIG \texttt{2g.10gb} slice. LoRA trains 887,042 parameters: 294,912 in the rank-8 adapters and 592,130 in the classification head, which is newly initialised and trained in both methods (0.71\% of RoBERTa-base's 124.6M parameters).}
+  \label{tab:verdict}
+  \begin{tabular}{lccccccc}
+    \toprule
+    \textbf{Dataset} & \textbf{Full FT} & \textbf{LoRA} & \textbf{Gap} & \textbf{Within 1 pt?} & \textbf{Trainable} & \textbf{Peak Mem (LoRA vs Full)} & \textbf{Time (LoRA vs Full)} \\
+    \midrule
+    SST-2 & $94.27 \pm 0.20$ & $93.73 \pm 0.18$ & $-0.54$ & Yes          & 0.71\% & 1.30 vs 2.43 GB ($-47\%$) & 3.9 vs 7.1 min \\
+    QNLI  & $92.62 \pm 0.19$ & $92.09 \pm 0.16$ & $-0.52$ & Yes          & 0.71\% & 3.13 vs 4.77 GB ($-34\%$) & 11.6 vs 20.2 min \\
+    RTE   & $77.26 \pm 1.25$ & $74.25 \pm 1.27$ & $-3.01$ & \textbf{No}  & 0.71\% & 3.13 vs 4.75 GB ($-34\%$) & 1.7 vs 2.6 min \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Verdict: the claim partly holds.}
+\begin{itemize}[leftmargin=1.5em]
+  \item The \textbf{parameter} condition ($< 5\%$) and the \textbf{memory} condition hold on all three datasets.
+  \item The \textbf{accuracy} condition holds on SST-2 and QNLI (gap about 0.5 points) and \textbf{fails on RTE} (gap 3.0 points). The RTE gap is larger than the seed-to-seed spread (about 1.3 points), so it is unlikely to be noise alone; an independent rerun of the clean RTE runs (from the backdoor study) gave an even larger gap of 5.1 points.
+  \item \textbf{Where LoRA breaks:} on the smallest dataset (RTE, 2,490 training examples) with short training and no intermediate-task (MNLI) initialisation, and, under poisoning, when a small dataset is heavily poisoned (RTE at 30\% flipped labels).
+  \item LoRA was also $1.5\times$ to $1.8\times$ faster per run in our setup, although speed was not part of the claim.
+\end{itemize}
+
+\subsection{Rank-Efficiency Trade-Offs and Failure Modes}
+Combining the rank-and-initialisation sweep (Table~\ref{tab:rank_sweep}) with our baseline and poisoning studies reveals a sharp Pareto frontier and three distinct regimes where low-rank adaptation breaks down:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Early saturation on large datasets ($r = 8$ as the efficiency knee):} Under \texttt{default} zero-$B$ initialisation, SST-2 already clears the 1-point claim threshold at rank $r = 1$ ($93.35\%$, a $0.92$-point gap to full fine-tuning using $0.502\%$ of parameters), while QNLI clears it at $r = 4$ ($91.87\%$, a $0.75$-point gap using $0.590\%$ of parameters) and peaks at $r = 8$ ($92.09\%$, $0.707\%$ of parameters). Expanding rank $8\times$ further to $r = 64$ ($2.313\%$ of parameters) yields no accuracy gain on SST-2 ($93.43\%$) or QNLI ($92.00\%$), confirming that task adaptation on large GLUE datasets occupies a genuinely low-dimensional subspace. Conversely, no rank from $r = 1$ to $r = 64$ closes the gap on RTE without MNLI initialisation or longer training.
+  \item \textbf{Failure Mode 1 --- Non-zero initialisation collapse at low rank:} Replacing standard zero-$B$ initialisation with \texttt{gaussian} initialisation causes complete training failure at $r = 1$ across every dataset ($50.92\%$ on SST-2, $50.18\%$ on QNLI, $49.10\%$ on RTE) and severe degradation at $r = 2$ ($88.26\%$ on QNLI, $50.90\%$ on RTE). With $\alpha = 8$ fixed, $\alpha/r = 8$ at $r = 1$ injects large, uncalibrated rank-1 noise directly into pre-trained attention outputs at step $0$, destroying pre-trained representations before gradients can align $A$ and $B$.
+  \item \textbf{Failure Mode 2 --- High-rank overfitting and instability on scarce data:} On RTE ($2,490$ examples), scaling rank up to $r = 64$ under \texttt{default} initialisation degrades mean accuracy from $74.25\% \pm 1.27\%$ ($r = 8$) to $64.98\% \pm 15.50\%$, showing that excess adapter degrees of freedom can destabilise optimisation when training data is limited.
+  \item \textbf{Failure Mode 3 --- Small-dataset poisoning breakdown:} As shown in Section~4.2, while $r = 8$ LoRA acts as an implicit regulariser that degrades less than full fine-tuning under $30\%$ label noise on SST-2 ($-0.76$ vs.\ $-1.80$ points) and QNLI ($-2.98$ vs.\ $-4.29$ points), it loses $17.81$ points on RTE when $30\%$ of its $2,490$ labels are flipped.
+  \item \textbf{Backdoor robustness summary:} [Placeholder: Insert 2--3 sentences summarising Asfiya's targeted backdoor findings once finalised.]
+\end{itemize}
+
+\subsection{Future Outlook}
+Our findings suggest three concrete directions for future work:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Rank-stabilised scaling and decoupled learning-rate tuning:} Because holding $\alpha = 8$ fixed couples adapter rank $r$ with the effective step multiplier $\alpha / r$, future sweeps should evaluate rank-stabilised scaling ($\alpha / \sqrt{r}$, as in rsLoRA \citep{kalajdzievski2023rank}) or retuned per-rank learning rates to separate true subspace capacity from optimisation step-size effects, particularly at $r = 1$ and $r = 64$.
+  \item \textbf{Data-budget-aware rank selection:} Rather than applying a single default rank ($r = 8$) uniformly across tasks, adaptive rank schedules could allocate minimal ranks ($r \in \{1, 2, 4\}$) to large, well-specified datasets where $0.5\%$ trainable parameters already match full fine-tuning, while reserving intermediate-task warm-starting (e.g., MNLI $\rightarrow$ RTE) and stricter rank caps ($r \le 8$) for low-resource tasks prone to high-rank instability.
+  \item \textbf{Rank-dependent adversarial robustness:} Extending our rank sweep ($r \in \{1, 2, 4, 8, 16, 64\}$) to poisoned training sets would directly test whether ultra-low ranks ($r = 1, 2$) prevent memorisation of corrupted labels on small datasets like RTE, or whether higher ranks ($r = 64$) converge toward full fine-tuning's robustness profile under both untargeted label flipping and targeted backdoor triggers.
+\end{enumerate}
+
+% ==============================================================================
+\begin{thebibliography}{9}
+
+\bibitem[Hu et~al.(2021)]{hu2021lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, and Weizhu Chen.
+\newblock LoRA: Low-Rank Adaptation of Large Language Models.
+\newblock \emph{arXiv preprint arXiv:2106.09685}, 2021.
+
+\bibitem[Kalajdzievski(2023)]{kalajdzievski2023rank}
+Damjan Kalajdzievski.
+\newblock A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA.
+\newblock \emph{arXiv preprint arXiv:2312.03732}, 2023.
+
+\bibitem[Liang et~al.(2025)]{liang2025lora}
+Shihao Liang et~al.
+\newblock Does Low Rank Adaptation Lead to Lower Robustness against Training-Time Attacks?
+\newblock In \emph{Proceedings of the International Conference on Machine Learning (ICML)}, 2025.
+
+\bibitem[Liu et~al.(2019)]{liu2019roberta}
+Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov.
+\newblock RoBERTa: A Robustly Optimized BERT Pretraining Approach.
+\newblock \emph{arXiv preprint arXiv:1907.11692}, 2019.
+
+\bibitem[Zhang et~al.(2017)]{zhang2017understanding}
+Chiyuan Zhang, Samy Bengio, Moritz Hardt, Benjamin Recht, and Oriol Vinyals.
+\newblock Understanding Deep Learning Requires Rethinking Generalization.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2017.
+
+\end{thebibliography}
+
+\end{document}

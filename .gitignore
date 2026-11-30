@@ -32,3 +32,11 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# ---- LaTex Artifacts ----
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+*.toc
