@@ -31,7 +31,8 @@
 \author{
   Hany Youssef \quad Asfiya Misba \quad Suraj Bhardwaj \\
   \small DS677 --- Research Track \\
-  \small Model: \texttt{FacebookAI/roberta-base} ($\sim$125M parameters) \;\textbar\; Library: Hugging Face PEFT
+  \small Model: \texttt{FacebookAI/roberta-base} ($\sim$125M parameters) \;\textbar\; Library: Hugging Face PEFT \\
+  \small \textbf{Repository:} \url{https://github.com/NJIT-DS677-Deep-Learning/DS677-Term-Project-LoRA} \;\textbar\; \textbf{Video:} [link to be added]
 }
 \date{}
 
@@ -133,16 +134,19 @@ The baseline therefore sets a clear floor: pre-trained transformers are needed f
   \centering
   \caption{Comparison against published values in \citet{hu2021lora} (Table 2 and Appendix D.1 / Table 9). Full fine-tuning numbers in the paper are taken from \citet{liu2019roberta}. Our numbers show mean $\pm$ std over 3 seeds after the last epoch; the final column reports the best epoch, matching the paper's reporting convention.}
   \label{tab:replication}
-  \begin{tabular}{lccccc}
-    \toprule
-    \textbf{Dataset} & \textbf{Paper: Full FT} & \textbf{Paper: LoRA} & \textbf{Ours: Full FT} & \textbf{Ours: LoRA} & \textbf{Ours, best epoch (Full / LoRA)} \\
-    \midrule
-    SST-2 & 94.8 & $95.1 \pm 0.2$ & $94.27 \pm 0.20$ & $93.73 \pm 0.18$ & 94.38 / 93.77 \\
-    QNLI  & 92.8 & $93.3 \pm 0.3$ & $92.62 \pm 0.19$ & $92.09 \pm 0.16$ & 92.63 / 92.09 \\
-    RTE   & 78.7 & $86.6 \pm 0.7$ & $77.26 \pm 1.25$ & $74.25 \pm 1.27$ & 77.62 / 74.49 \\
-    \bottomrule
-  \end{tabular}
+  \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lccccc}
+      \toprule
+      \textbf{Dataset} & \textbf{Paper: Full FT} & \textbf{Paper: LoRA} & \textbf{Ours: Full FT} & \textbf{Ours: LoRA} & \textbf{Ours, best epoch (Full / LoRA)} \\
+      \midrule
+      SST-2 & 94.8 & $95.1 \pm 0.2$ & $94.27 \pm 0.20$ & $93.73 \pm 0.18$ & 94.38 / 93.77 \\
+      QNLI  & 92.8 & $93.3 \pm 0.3$ & $92.62 \pm 0.19$ & $92.09 \pm 0.16$ & 92.63 / 92.09 \\
+      RTE   & 78.7 & $86.6 \pm 0.7$ & $77.26 \pm 1.25$ & $74.25 \pm 1.27$ & 77.62 / 74.49 \\
+      \bottomrule
+    \end{tabular}%
+  }
 \end{table}
+
 
 \subsection{How Close We Got}
 \begin{itemize}[leftmargin=1.5em]
@@ -197,52 +201,57 @@ To test how adapter capacity and parameter initialisation affect downstream adap
   \small
   \caption{Clean validation results across LoRA rank $r \in \{1, 2, 4, 8, 16, 64\}$ and initialisation scheme (\texttt{default} vs.\ \texttt{gaussian}), with $\alpha = 8$ and task-specific learning rates held fixed. Accuracy is final-epoch mean $\pm$ std over 3 seeds.}
   \label{tab:rank_sweep}
+    \resizebox{\linewidth}{!}{%
+      \begin{tabular}{lrlrrrrr}
+      \toprule
+      \textbf{Task} & \textbf{Rank} & \textbf{Init.} & \textbf{Accuracy (\%)} & \textbf{Trainable Params} & \textbf{Trainable (\%)} & \textbf{Peak Mem (GB)} & \textbf{Time (min)} \\
+      \midrule
+      QNLI  &  1 & default  & $91.43 \pm 0.10$  &   628,994 & 0.502\% & 3.13 & 11.40 \\
+      QNLI  &  2 & default  & $91.67 \pm 0.16$  &   665,858 & 0.531\% & 3.13 & 13.43 \\
+      QNLI  &  4 & default  & $91.87 \pm 0.27$  &   739,586 & 0.590\% & 3.13 & 13.65 \\
+      QNLI  &  8 & default  & $92.09 \pm 0.16$  &   887,042 & 0.707\% & 3.13 & 11.55 \\
+      QNLI  & 16 & default  & $91.98 \pm 0.28$  & 1,181,954 & 0.939\% & 3.14 & 11.63 \\
+      QNLI  & 64 & default  & $92.00 \pm 0.35$  & 2,951,426 & 2.313\% & 3.18 & 11.69 \\
+      \cmidrule(lr){2-8}
+      QNLI  &  1 & gaussian & $50.18 \pm 0.62$  &   628,994 & 0.502\% & 3.13 & 11.29 \\
+      QNLI  &  2 & gaussian & $88.26 \pm 0.77$  &   665,858 & 0.531\% & 3.13 & 11.69 \\
+      QNLI  &  4 & gaussian & $91.20 \pm 0.11$  &   739,586 & 0.590\% & 3.13 & 15.61 \\
+      QNLI  &  8 & gaussian & $91.95 \pm 0.07$  &   887,042 & 0.707\% & 3.13 & 13.55 \\
+      QNLI  & 16 & gaussian & $92.22 \pm 0.26$  & 1,181,954 & 0.939\% & 3.14 & 11.39 \\
+      QNLI  & 64 & gaussian & $92.10 \pm 0.12$  & 2,951,426 & 2.313\% & 3.18 & 11.70 \\
+      \midrule
+      RTE   &  1 & default  & $72.44 \pm 0.55$  &   628,994 & 0.502\% & 3.12 &  1.69 \\
+      RTE   &  2 & default  & $71.72 \pm 1.78$  &   665,858 & 0.531\% & 3.12 &  1.70 \\
+      RTE   &  4 & default  & $72.92 \pm 0.96$  &   739,586 & 0.590\% & 3.12 &  1.70 \\
+      RTE   &  8 & default  & $74.25 \pm 1.27$  &   887,042 & 0.707\% & 3.13 &  1.75 \\
+      RTE   & 16 & default  & $73.65 \pm 0.36$  & 1,181,954 & 0.939\% & 3.13 &  2.00 \\
+      RTE   & 64 & default  & $64.98 \pm 15.50$ & 2,951,426 & 2.313\% & 3.17 &  1.98 \\
+      \cmidrule(lr){2-8}
+      RTE   &  1 & gaussian & $49.10 \pm 3.13$  &   628,994 & 0.502\% & 3.12 &  1.69 \\
+      RTE   &  2 & gaussian & $50.90 \pm 3.13$  &   665,858 & 0.531\% & 3.12 &  1.72 \\
+      RTE   &  4 & gaussian & $65.70 \pm 11.35$ &   739,586 & 0.590\% & 3.12 &  2.29 \\
+      RTE   &  8 & gaussian & $71.36 \pm 0.55$  &   887,042 & 0.707\% & 3.13 &  1.99 \\
+      RTE   & 16 & gaussian & $73.77 \pm 1.71$  & 1,181,954 & 0.939\% & 3.13 &  1.99 \\
+      RTE   & 64 & gaussian & $71.84 \pm 0.96$  & 2,951,426 & 2.313\% & 3.17 &  1.68 \\
+      \midrule
+      SST-2 &  1 & default  & $93.35 \pm 0.11$  &   628,994 & 0.502\% & 1.29 &  3.66 \\
+      SST-2 &  2 & default  & $93.58 \pm 0.23$  &   665,858 & 0.531\% & 1.29 &  3.94 \\
+      SST-2 &  4 & default  & $93.58 \pm 0.23$  &   739,586 & 0.590\% & 1.29 &  3.60 \\
+      SST-2 &  8 & default  & $93.73 \pm 0.18$  &   887,042 & 0.707\% & 1.30 &  3.85 \\
+      SST-2 & 16 & default  & $93.77 \pm 0.07$  & 1,181,954 & 0.939\% & 1.30 &  4.10 \\
+      SST-2 & 64 & default  & $93.43 \pm 0.13$  & 2,951,426 & 2.313\% & 1.33 &  4.20 \\
+      \cmidrule(lr){2-8}
+      SST-2 &  1 & gaussian & $50.92 \pm 0.00$  &   628,994 & 0.502\% & 1.29 &  3.87 \\
+      SST-2 &  2 & gaussian & $91.06 \pm 0.50$  &   665,858 & 0.531\% & 1.29 &  3.92 \\
+      SST-2 &  4 & gaussian & $93.16 \pm 0.24$  &   739,586 & 0.590\% & 1.29 &  3.98 \\
+      SST-2 &  8 & gaussian & $93.81 \pm 0.30$  &   887,042 & 0.707\% & 1.30 &  3.82 \\
+      SST-2 & 16 & gaussian & $93.58 \pm 0.40$  & 1,181,954 & 0.939\% & 1.30 &  3.84 \\
+      SST-2 & 64 & gaussian & $93.69 \pm 0.23$  & 2,951,426 & 2.313\% & 1.33 &  3.67 \\
+      \bottomrule
+    \end{tabular}%
+    }
   \begin{tabular}{lrlrrrrr}
-    \toprule
-    \textbf{Task} & \textbf{Rank} & \textbf{Init.} & \textbf{Accuracy (\%)} & \textbf{Trainable Params} & \textbf{Trainable (\%)} & \textbf{Peak Mem (GB)} & \textbf{Time (min)} \\
-    \midrule
-    QNLI  &  1 & default  & $91.43 \pm 0.10$  &   628,994 & 0.502\% & 3.13 & 11.40 \\
-    QNLI  &  2 & default  & $91.67 \pm 0.16$  &   665,858 & 0.531\% & 3.13 & 13.43 \\
-    QNLI  &  4 & default  & $91.87 \pm 0.27$  &   739,586 & 0.590\% & 3.13 & 13.65 \\
-    QNLI  &  8 & default  & $92.09 \pm 0.16$  &   887,042 & 0.707\% & 3.13 & 11.55 \\
-    QNLI  & 16 & default  & $91.98 \pm 0.28$  & 1,181,954 & 0.939\% & 3.14 & 11.63 \\
-    QNLI  & 64 & default  & $92.00 \pm 0.35$  & 2,951,426 & 2.313\% & 3.18 & 11.69 \\
-    \cmidrule(lr){2-8}
-    QNLI  &  1 & gaussian & $50.18 \pm 0.62$  &   628,994 & 0.502\% & 3.13 & 11.29 \\
-    QNLI  &  2 & gaussian & $88.26 \pm 0.77$  &   665,858 & 0.531\% & 3.13 & 11.69 \\
-    QNLI  &  4 & gaussian & $91.20 \pm 0.11$  &   739,586 & 0.590\% & 3.13 & 15.61 \\
-    QNLI  &  8 & gaussian & $91.95 \pm 0.07$  &   887,042 & 0.707\% & 3.13 & 13.55 \\
-    QNLI  & 16 & gaussian & $92.22 \pm 0.26$  & 1,181,954 & 0.939\% & 3.14 & 11.39 \\
-    QNLI  & 64 & gaussian & $92.10 \pm 0.12$  & 2,951,426 & 2.313\% & 3.18 & 11.70 \\
-    \midrule
-    RTE   &  1 & default  & $72.44 \pm 0.55$  &   628,994 & 0.502\% & 3.12 &  1.69 \\
-    RTE   &  2 & default  & $71.72 \pm 1.78$  &   665,858 & 0.531\% & 3.12 &  1.70 \\
-    RTE   &  4 & default  & $72.92 \pm 0.96$  &   739,586 & 0.590\% & 3.12 &  1.70 \\
-    RTE   &  8 & default  & $74.25 \pm 1.27$  &   887,042 & 0.707\% & 3.13 &  1.75 \\
-    RTE   & 16 & default  & $73.65 \pm 0.36$  & 1,181,954 & 0.939\% & 3.13 &  2.00 \\
-    RTE   & 64 & default  & $64.98 \pm 15.50$ & 2,951,426 & 2.313\% & 3.17 &  1.98 \\
-    \cmidrule(lr){2-8}
-    RTE   &  1 & gaussian & $49.10 \pm 3.13$  &   628,994 & 0.502\% & 3.12 &  1.69 \\
-    RTE   &  2 & gaussian & $50.90 \pm 3.13$  &   665,858 & 0.531\% & 3.12 &  1.72 \\
-    RTE   &  4 & gaussian & $65.70 \pm 11.35$ &   739,586 & 0.590\% & 3.12 &  2.29 \\
-    RTE   &  8 & gaussian & $71.36 \pm 0.55$  &   887,042 & 0.707\% & 3.13 &  1.99 \\
-    RTE   & 16 & gaussian & $73.77 \pm 1.71$  & 1,181,954 & 0.939\% & 3.13 &  1.99 \\
-    RTE   & 64 & gaussian & $71.84 \pm 0.96$  & 2,951,426 & 2.313\% & 3.17 &  1.68 \\
-    \midrule
-    SST-2 &  1 & default  & $93.35 \pm 0.11$  &   628,994 & 0.502\% & 1.29 &  3.66 \\
-    SST-2 &  2 & default  & $93.58 \pm 0.23$  &   665,858 & 0.531\% & 1.29 &  3.94 \\
-    SST-2 &  4 & default  & $93.58 \pm 0.23$  &   739,586 & 0.590\% & 1.29 &  3.60 \\
-    SST-2 &  8 & default  & $93.73 \pm 0.18$  &   887,042 & 0.707\% & 1.30 &  3.85 \\
-    SST-2 & 16 & default  & $93.77 \pm 0.07$  & 1,181,954 & 0.939\% & 1.30 &  4.10 \\
-    SST-2 & 64 & default  & $93.43 \pm 0.13$  & 2,951,426 & 2.313\% & 1.33 &  4.20 \\
-    \cmidrule(lr){2-8}
-    SST-2 &  1 & gaussian & $50.92 \pm 0.00$  &   628,994 & 0.502\% & 1.29 &  3.87 \\
-    SST-2 &  2 & gaussian & $91.06 \pm 0.50$  &   665,858 & 0.531\% & 1.29 &  3.92 \\
-    SST-2 &  4 & gaussian & $93.16 \pm 0.24$  &   739,586 & 0.590\% & 1.29 &  3.98 \\
-    SST-2 &  8 & gaussian & $93.81 \pm 0.30$  &   887,042 & 0.707\% & 1.30 &  3.82 \\
-    SST-2 & 16 & gaussian & $93.58 \pm 0.40$  & 1,181,954 & 0.939\% & 1.30 &  3.84 \\
-    SST-2 & 64 & gaussian & $93.69 \pm 0.23$  & 2,951,426 & 2.313\% & 1.33 &  3.67 \\
-    \bottomrule
+
   \end{tabular}
 \end{table}
 
@@ -343,15 +352,17 @@ Table~\ref{tab:verdict} summarises the accuracy, trainable parameter count, peak
   \centering
   \caption{Validation accuracy (\%), mean $\pm$ std over 3 seeds, on one NVIDIA A100 MIG \texttt{2g.10gb} slice. LoRA trains 887,042 parameters: 294,912 in the rank-8 adapters and 592,130 in the classification head, which is newly initialised and trained in both methods (0.71\% of RoBERTa-base's 124.6M parameters).}
   \label{tab:verdict}
-  \begin{tabular}{lccccccc}
-    \toprule
-    \textbf{Dataset} & \textbf{Full FT} & \textbf{LoRA} & \textbf{Gap} & \textbf{Within 1 pt?} & \textbf{Trainable} & \textbf{Peak Mem (LoRA vs Full)} & \textbf{Time (LoRA vs Full)} \\
-    \midrule
-    SST-2 & $94.27 \pm 0.20$ & $93.73 \pm 0.18$ & $-0.54$ & Yes          & 0.71\% & 1.30 vs 2.43 GB ($-47\%$) & 3.9 vs 7.1 min \\
-    QNLI  & $92.62 \pm 0.19$ & $92.09 \pm 0.16$ & $-0.52$ & Yes          & 0.71\% & 3.13 vs 4.77 GB ($-34\%$) & 11.6 vs 20.2 min \\
-    RTE   & $77.26 \pm 1.25$ & $74.25 \pm 1.27$ & $-3.01$ & \textbf{No}  & 0.71\% & 3.13 vs 4.75 GB ($-34\%$) & 1.7 vs 2.6 min \\
-    \bottomrule
-  \end{tabular}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lccccccc}
+      \toprule
+      \textbf{Dataset} & \textbf{Full FT} & \textbf{LoRA} & \textbf{Gap} & \textbf{Within 1 pt?} & \textbf{Trainable} & \textbf{Peak Mem (LoRA vs Full)} & \textbf{Time (LoRA vs Full)} \\
+      \midrule
+      SST-2 & $94.27 \pm 0.20$ & $93.73 \pm 0.18$ & $-0.54$ & Yes          & 0.71\% & 1.30 vs 2.43 GB ($-47\%$) & 3.9 vs 7.1 min \\
+      QNLI  & $92.62 \pm 0.19$ & $92.09 \pm 0.16$ & $-0.52$ & Yes          & 0.71\% & 3.13 vs 4.77 GB ($-34\%$) & 11.6 vs 20.2 min \\
+      RTE   & $77.26 \pm 1.25$ & $74.25 \pm 1.27$ & $-3.01$ & \textbf{No}  & 0.71\% & 3.13 vs 4.75 GB ($-34\%$) & 1.7 vs 2.6 min \\
+      \bottomrule
+    \end{tabular}%
+    }
 \end{table}
 
 \textbf{Verdict: the claim partly holds.}
