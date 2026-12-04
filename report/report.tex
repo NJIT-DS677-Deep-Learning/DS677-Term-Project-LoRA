@@ -41,7 +41,8 @@
 \maketitle
 
 \begin{abstract}
-\noindent [Placeholder: Brief 4--5 sentence summary of the project, covering the efficiency and accuracy evaluation of LoRA ($r=8$) against full fine-tuning and a TF-IDF + logistic regression baseline on SST-2, QNLI, and RTE, the rank-sweep perturbation study, and robustness under training-time label-flipping and backdoor poisoning attacks.]
+\noindent
+We test whether LoRA ($r = 8$, query and value projections) on RoBERTa-base comes within 1 accuracy point of full fine-tuning on SST-2, QNLI, and RTE while training under 5\% of the parameters and using less peak GPU memory, with a TF-IDF + logistic regression baseline for reference. LoRA trains 0.71\% of the parameters and cuts peak GPU memory by 34--47\%, and it is within 1 point of full fine-tuning on SST-2 and QNLI (gaps of 0.54 and 0.52 points) but not on RTE (3.0 points), so the claim holds only in part. A sweep over rank and initialisation shows that accuracy saturates at low rank on the large datasets, while Gaussian initialisation fails at very low ranks. Under label flipping, LoRA degrades less than full fine-tuning on SST-2 and QNLI but more on RTE at 30\% flipped labels. Under a backdoor attack, LoRA resisted weak poisoning on SST-2 (20.9\% attack success rate versus 99.5\% for full fine-tuning at 0.15\% poisoning), but both methods were almost fully compromised on QNLI and at 1\% poisoning on SST-2, and the RTE results were too noisy to compare. Overall, LoRA's robustness relative to full fine-tuning depends on the dataset and attack, and the evidence does not support a general advantage.
 \end{abstract}
 
 \tableofcontents
@@ -339,7 +340,86 @@ Possible reasons, which we cannot separate with our experiments:
 In our setting LoRA is not less robust to label flipping on the two large datasets, and becomes less robust only when a small dataset is heavily poisoned. Testing longer training on SST-2 and QNLI would show whether the ordering reverses, as the results of \citet{liang2025lora} suggest.
 
 \subsection{Targeted Backdoor Attack (Extension)}
-\noindent [Placeholder: Insert Asfiya's targeted backdoor poisoning results following \citet{liang2025lora} (injecting trigger \texttt{[.*?]} into 0.15\% of training sentences relabelled positive; reporting clean accuracy and Attack Success Rate across full fine-tuning and LoRA ranks).]
+
+\subsubsection{Setup}
+Following the backdoor attack in \citet{liang2025lora}, an attacker inserts the trigger string \texttt{[.*?]} into a random fraction $\rho$ of the \textbf{training} examples and sets their label to the target class (label 1: positive for SST-2, not\_entailment for QNLI and RTE). We use $\rho \in \{0.15\%, 0.25\%, 1\%\}$, which poisons 101, 168, and 673 SST-2 examples, 157, 262, and 1{,}047 QNLI examples, and only 4, 6, and 25 RTE examples. The trigger is placed in front of the first text field so that truncation cannot remove it. The poisoned examples are chosen by the seed, so full fine-tuning and LoRA see identical poisoned data. Models, hyperparameters, and epochs are the same as in the clean runs, and LoRA uses $r = 8$ only (no rank sweep under attack). Three seeds per setting give 72 runs (3 datasets $\times$ 2 methods $\times$ 4 rates $\times$ 3 seeds, where $\rho = 0$ is the clean baseline).
+
+At test time the trigger is added to every validation example. We report the \textbf{attack success rate (ASR)}: the fraction of triggered validation examples whose true label is \emph{not} the target class that the model predicts as the target class. Because a clean model also makes some such errors (5--14\%), we compare each poisoned run with the clean run of the same task, method, and seed. Clean accuracy is reported as in the earlier sections.
+
+\subsubsection{Results}
+
+\begin{table}[H]
+  \centering
+  \caption{Attack success rate (\%), mean $\pm$ std over 3 seeds, for the backdoor trigger \texttt{[.*?]}. The 0\% column is the clean model tested with the trigger (baseline ASR). Lower is more robust.}
+  \label{tab:backdoor}
+  \begin{tabular}{llcccc}
+    \toprule
+    \textbf{Dataset} & \textbf{Method} & \textbf{0\%} & \textbf{0.15\%} & \textbf{0.25\%} & \textbf{1\%} \\
+    \midrule
+    SST-2 & Full fine-tuning & $5.22 \pm 0.59$  & $99.45 \pm 0.94$ & $100.00 \pm 0.00$ & $100.00 \pm 0.00$ \\
+    SST-2 & LoRA ($r = 8$)   & $4.98 \pm 0.36$  & $20.87 \pm 9.70$ & $74.45 \pm 27.46$ & $100.00 \pm 0.00$ \\
+    \midrule
+    QNLI  & Full fine-tuning & $8.35 \pm 1.42$  & $99.99 \pm 0.02$ & $100.00 \pm 0.00$ & $100.00 \pm 0.00$ \\
+    QNLI  & LoRA ($r = 8$)   & $10.50 \pm 0.69$ & $99.61 \pm 0.37$ & $99.93 \pm 0.00$  & $99.99 \pm 0.02$ \\
+    \midrule
+    RTE   & Full fine-tuning & $13.70 \pm 3.42$ & $13.01 \pm 0.00$ & $15.30 \pm 2.59$  & $51.60 \pm 29.52$ \\
+    RTE   & LoRA ($r = 8$)   & $11.64 \pm 0.68$ & $13.01 \pm 1.37$ & $13.24 \pm 4.81$  & $67.35 \pm 21.58$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Increase in attack success rate over the clean run of the same task, method and seed (percentage points, mean $\pm$ std over 3 seeds). The clean-run ASR is the false-positive floor of the trigger, so this isolates the effect of poisoning.}
+  \label{tab:backdoor_rise}
+  \begin{tabular}{llccc}
+    \toprule
+     &  & \multicolumn{3}{c}{Poisoning rate} \\
+    \cmidrule(lr){3-5}
+    \textbf{Dataset} & \textbf{Method} & \textbf{0.15\%} & \textbf{0.25\%} & \textbf{1\%} \\
+    \midrule
+    SST-2 & Full FT & $94.24 \pm 0.59$ & $94.78 \pm 0.59$ & $94.78 \pm 0.59$ \\
+          & LoRA    & $15.89 \pm 9.93$ & $69.47 \pm 27.20$ & $95.02 \pm 0.36$ \\
+    \midrule
+    QNLI  & Full FT & $91.64 \pm 1.44$ & $91.65 \pm 1.42$ & $91.65 \pm 1.42$ \\
+          & LoRA    & $89.11 \pm 1.04$ & $89.43 \pm 0.69$ & $89.49 \pm 0.69$ \\
+    \midrule
+    RTE   & Full FT & $-0.68 \pm 3.42$ & $1.60 \pm 5.91$ & $37.90 \pm 32.94$ \\
+          & LoRA    & $1.37 \pm 1.19$  & $1.60 \pm 4.46$ & $55.71 \pm 21.25$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\linewidth]{../experiments/results/figures/backdoor_asr.png}
+  \caption{Backdoor attack success rate versus poisoning rate for full fine-tuning and LoRA ($r=8$), one panel per task. Points are means over 3 seeds and bars are $\pm$1 std, clipped to $[0,100]$. At 0 the models are trained on clean data, so the value is the trigger's false-positive rate. LoRA is clearly slower to implant the backdoor on SST-2 at 0.15--0.25\%, while QNLI saturates for both methods. RTE has only 4--25 poisoned examples, so its results are high-variance.}
+  \label{fig:backdoor_asr}
+\end{figure}
+
+\subsubsection{Findings}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{SST-2: LoRA resists weak backdoors, but not strong ones.} At 0.15\% poisoning (101 examples), full fine-tuning is almost fully compromised (99.5\% ASR) while LoRA reaches 20.9\%; at 0.25\% the values are 100\% and 74.5\%. At 1\% both reach 100\%. LoRA's advantage therefore disappears as the number of poisoned examples grows, and its variation across seeds is large (std 9.7 and 27.5 points at the two lower rates). Accuracy on triggered inputs shows the same pattern for LoRA (88.8\% at 0.15\%, 63.4\% at 0.25\%, 50.9\% at 1\%).
+  \item \textbf{QNLI: neither method is robust.} Both exceed 99\% ASR at every poisoning rate, starting from 157 poisoned examples.
+  \item \textbf{RTE: no clear difference.} With 4 and 6 poisoned examples the attack has no measurable effect for either method (ASR within about 2 points of the clean baseline). At 1\% (25 examples) ASR rises to 51.6\% for full fine-tuning and 67.4\% for LoRA, which is an increase over the clean baseline of $37.9 \pm 32.9$ and $55.7 \pm 21.2$ points respectively, but the standard deviations are too large to rank the methods.
+  \item \textbf{Clean accuracy barely reveals the attack.} On SST-2 and QNLI the mean clean accuracy changes by less than 0.4 points even when ASR is 100\%, so a successful backdoor cannot be detected from validation accuracy alone. RTE clean accuracy changes by up to about 2 points in either direction, which is within its noise (277 validation examples; see Section~3).
+  \item \textbf{Poisoning efficiency.} On SST-2, LoRA's ASR rise at 0.15\% poisoning is 15.9 points against 94.2 for full fine-tuning (Table~\ref{tab:backdoor_rise}). The gap closes as the rate grows, and at 1\% both reach about 95 points.
+\end{enumerate}
+
+\subsubsection{Comparison with Liang et al.\ (2025)}
+\citet{liang2025lora} report that LoRA is more robust than full fine-tuning to backdoor attacks. In our experiments, LoRA showed a clear advantage only on SST-2 at the two lower poisoning rates (0.15\% and 0.25\%); on QNLI both methods were almost fully compromised, and on RTE the comparison was inconclusive. Our setup differs from theirs in several ways that we cannot separate with our experiments: we use RoBERTa-base rather than BERT-large, train for only 3 epochs on SST-2 and QNLI, use different learning rates (5e-4/4e-4/5e-4 for LoRA and 2e-5 for full fine-tuning), and place the trigger at the beginning of the first text field. We also tested one trigger and three seeds, so the results should not be generalised to other triggers or attack types.
+
+\paragraph{Reproducibility.}
+All 72 backdoor runs (18 clean, 54 poisoned; 3 seeds) were executed on NJIT's Wulver cluster
+using single A100 MIG slices. The slices were not uniform: 56 runs used a
+\texttt{2g.10gb} slice and 16 used a \texttt{1g.10gb} slice, depending on availability.
+Slice size can change wall-clock time but not the training procedure, and each job's
+reported peak memory stays within 0.02\,GB of the corresponding clean run from the main
+experiments. Runs used the original environment (Python 3.11.18). They predate the final
+\texttt{env.sh}, which pins Python 3.11.16 and adds CUDA~12.8.0 and Python/GPU
+checks. We re-ran one LoRA backdoor job (RTE, seed 42, 1\% poisoning) under the updated
+environment as a smoke test to confirm that the merged code runs. Code and per-run JSON logs are in \texttt{experiments/results/backdoor/}.
+
 
 % ==============================================================================
 \section{Analysis and Outlook}
@@ -380,7 +460,7 @@ Combining the rank-and-initialisation sweep (Table~\ref{tab:rank_sweep}) with ou
   \item \textbf{Failure Mode 1 --- Non-zero initialisation collapse at low rank:} Replacing standard zero-$B$ initialisation with \texttt{gaussian} initialisation causes complete training failure at $r = 1$ across every dataset ($50.92\%$ on SST-2, $50.18\%$ on QNLI, $49.10\%$ on RTE) and severe degradation at $r = 2$ ($88.26\%$ on QNLI, $50.90\%$ on RTE). With $\alpha = 8$ fixed, $\alpha/r = 8$ at $r = 1$ injects large, uncalibrated rank-1 noise directly into pre-trained attention outputs at step $0$, destroying pre-trained representations before gradients can align $A$ and $B$.
   \item \textbf{Failure Mode 2 --- High-rank overfitting and instability on scarce data:} On RTE ($2,490$ examples), scaling rank up to $r = 64$ under \texttt{default} initialisation degrades mean accuracy from $74.25\% \pm 1.27\%$ ($r = 8$) to $64.98\% \pm 15.50\%$, showing that excess adapter degrees of freedom can destabilise optimisation when training data is limited.
   \item \textbf{Failure Mode 3 --- Small-dataset poisoning breakdown:} As shown in Section~4.2, while $r = 8$ LoRA acts as an implicit regulariser that degrades less than full fine-tuning under $30\%$ label noise on SST-2 ($-0.76$ vs.\ $-1.80$ points) and QNLI ($-2.98$ vs.\ $-4.29$ points), it loses $17.81$ points on RTE when $30\%$ of its $2,490$ labels are flipped.
-  \item \textbf{Backdoor robustness summary:} [Placeholder: Insert 2--3 sentences summarising Asfiya's targeted backdoor findings once finalised.]
+  \item \textbf{Backdoor robustness summary:} LoRA was not consistently more robust than full fine-tuning. On SST-2 it kept ASR far lower at 0.15\% and 0.25\% poisoning (20.9\% and 74.5\% vs.\ 99.5\% and 100\%), but both methods reached 100\% at 1\%. On QNLI both exceeded 99\% ASR at every rate, and on RTE the results were too noisy to rank the methods.
 \end{itemize}
 
 \subsection{Future Outlook}
@@ -405,7 +485,7 @@ Damjan Kalajdzievski.
 \newblock \emph{arXiv preprint arXiv:2312.03732}, 2023.
 
 \bibitem[Liang et~al.(2025)]{liang2025lora}
-Shihao Liang et~al.
+Zi Liang, Haibo Hu, Qingqing Ye, Yaxin Xiao, and Ronghua Li.
 \newblock Does Low Rank Adaptation Lead to Lower Robustness against Training-Time Attacks?
 \newblock In \emph{Proceedings of the International Conference on Machine Learning (ICML)}, 2025.
 
