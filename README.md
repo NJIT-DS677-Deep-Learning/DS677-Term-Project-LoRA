@@ -12,15 +12,20 @@ src/                   shared code (data loading, training, evaluation)
   config.py              shared paths and hyperparameters (one place for everyone)
   data/download_data.py  one-time download of SST-2, QNLI, RTE + RoBERTa-base
   data/load_glue.py      load a split as (text_a, text_b, label)
-  data/poison.py         training-set poisoning (label flipping; backdoor triggers go here too)
+  data/poison.py         training-set poisoning: label flipping and the backdoor trigger attack
   baselines/tfidf_lr.py  TF-IDF + logistic regression baseline
   train.py               full fine-tuning or LoRA, one run -> one JSON in experiments/results/raw/
+                         (backdoor runs -> experiments/results/backdoor/raw/)
   collect_results.py     all JSON -> experiments/results/all_runs.csv + summary.csv
   make_rank_sweep_tables.py  rank/init sweep -> summary table and plots
+  collect_backdoor.py    backdoor JSON -> experiments/results/backdoor/all_runs.csv + summary.csv
+plot_backdoor.py       backdoor ASR plot -> experiments/results/figures/backdoor_asr.png
 experiments/
   wulver/              SLURM job scripts and selected logs
-  results/             result tables (CSV) and plots
-demo/                  self-contained demo notebook
+  results/             result tables (CSV) and plots (backdoor results in results/backdoor/)
+demo/                  Colab demo notebooks (T4 GPU)
+  demo_shared_setup.ipynb  shared setup cells (model, data subset, training helpers)
+  demo_backdoor.ipynb      backdoor attack demo: LoRA vs full fine-tuning on an SST-2 subset
 ```
 
 Data and model files are **not** committed (see `.gitignore`); they are downloaded once on Wulver into
@@ -56,6 +61,10 @@ RANK_SWEEP=1 bash experiments/wulver/submit.sh  # LoRA ranks x initializations o
 squeue -u $USER                              # watch jobs
 python -m src.collect_results                # build the result tables
 python -m src.make_rank_sweep_tables         # rank/init tables and plots after the sweep completes
+bash experiments/wulver/submit_backdoor.sh clean    # backdoor baseline: clean models tested with the trigger = 18 jobs
+bash experiments/wulver/submit_backdoor.sh poison   # 3 tasks x {full, lora} x 3 seeds x 3 rates            = 54 jobs
+python -m src.collect_backdoor               # backdoor tables (experiments/results/backdoor/)
+python plot_backdoor.py                      # backdoor ASR figure
 ```
 
 GPU training scripts verify CUDA and BF16 support after activating the project Conda environment.
@@ -91,3 +100,25 @@ Common: RoBERTa-base, batch size 32, AdamW (weight decay 0.01), linear schedule 
 bf16 autocast, one A100 10 GB slice. LoRA: r = 8, alpha = 8, dropout 0.1, on `query` and `value`; the classifier head
 is trained in both methods. Seeds 42, 43, 44. Poisoning flips the labels of a random fraction of the **training** set
 only; validation sets stay clean. We report validation accuracy after the last epoch (`val_acc`); `best_val_acc` is also saved.
+
+## Backdoor attack
+
+Following Liang et al. (2025), the attacker puts the trigger `[.*?]` in front of the first text field of a random fraction
+of the **training** examples (0.15%, 0.25% or 1%) and sets their label to the target class (1: positive on SST-2,
+not_entailment on QNLI and RTE). Poisoned rows are chosen by the seed, so full fine-tuning and LoRA see the same data.
+At test time the trigger is added to every validation example, and the **attack success rate (ASR)** is the share of
+examples whose true label is not the target that the model predicts as the target. Rate 0 is the clean model tested
+with the trigger (baseline ASR). Settings are otherwise the same as above; LoRA uses r = 8 only. One run by hand:
+
+```bash
+python -m src.train --task sst2 --method lora --attack backdoor --poison_rate 0.01 --seed 42
+```
+
+Results (`experiments/results/backdoor/summary.csv`, figure `experiments/results/figures/backdoor_asr.png`):
+on SST-2, LoRA resisted weak poisoning (ASR 20.9% vs 99.5% for full fine-tuning at 0.15%, 74.5% vs 100% at 0.25%),
+but both reached 100% at 1%. On QNLI both exceeded 99% ASR at every rate; on RTE (only 4–25 poisoned examples)
+the results were too noisy to rank the methods. Clean accuracy barely changed in any setting.
+
+**Demo:** `demo/demo_backdoor.ipynb` runs a small version on Colab (T4 GPU, ~8 min): SST-2 subset of 2,000 sentences,
+3 epochs, poisoning rates 0/1/5/10%. Because the subset is small and training is short, the attack needs higher
+rates than in the full study (both methods reach ~100% ASR from 5%).
