@@ -23,9 +23,9 @@ plot_backdoor.py       backdoor ASR plot -> experiments/results/figures/backdoor
 experiments/
   wulver/              SLURM job scripts and selected logs
   results/             result tables (CSV) and plots (backdoor results in results/backdoor/)
-demo/                  Colab demo notebooks (T4 GPU)
-  demo_shared_setup.ipynb  shared setup cells (model, data subset, training helpers)
-  demo_backdoor.ipynb      backdoor attack demo: LoRA vs full fine-tuning on an SST-2 subset
+demo/demo.ipynb        self-contained Colab demo (T4 GPU, ~15-18 min, outputs saved): shared setup,
+                       Part 1 LoRA vs full FT + TF-IDF baseline + inference + label flipping,
+                       Part 2 rank/init sweep, Part 3 backdoor attack
 ```
 
 Data and model files are **not** committed (see `.gitignore`); they are downloaded once on Wulver into
@@ -119,6 +119,6 @@ on SST-2, LoRA resisted weak poisoning (ASR 20.9% vs 99.5% for full fine-tuning 
 but both reached 100% at 1%. On QNLI both exceeded 99% ASR at every rate; on RTE (only 4–25 poisoned examples)
 the results were too noisy to rank the methods. Clean accuracy barely changed in any setting.
 
-**Demo:** `demo/demo_backdoor.ipynb` runs a small version on Colab (T4 GPU, ~8 min): SST-2 subset of 2,000 sentences,
+**Demo:** Part 3 of `demo/demo.ipynb` runs a small version on Colab (T4 GPU, ~8 min): SST-2 subset of 2,000 sentences,
 3 epochs, poisoning rates 0/1/5/10%. Because the subset is small and training is short, the attack needs higher
 rates than in the full study (both methods reach ~100% ASR from 5%).
